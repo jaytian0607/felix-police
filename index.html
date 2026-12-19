@@ -1,0 +1,500 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>Felix 小小警察</title>
+<meta name="claude:search" content="A bilingual Chinese and English police role-play game for a young child on a tablet. Felix puts on a police uniform, drives a police car through mazes to catch a cartoon thief, finds a lost child, matches footprints, directs traffic at a crossing, learns everyday safety, colors pictures and collects stickers.">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#1f57c3">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=ZCOOL+KuaiLe&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--bg:#eef4ff;--card:#fff;--ink:#24304d;--mute:#6b7390;--line:#d3e0f5;--red:#1f57c3;--red2:#163f91;--fire:#e63b2e;--yel:#ffc83d;--blue:#3aa7e8;--green:#3cc47c;--f:"Baloo 2","ZCOOL KuaiLe","PingFang SC","Hiragino Sans GB",system-ui,sans-serif}
+:root[data-theme=light],:root[data-theme=dark]{color-scheme:light}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;margin:0;touch-action:manipulation;-webkit-text-size-adjust:100%;overscroll-behavior:none}
+body{background:var(--bg);color:var(--ink);font:18px/1.35 var(--f);overflow:hidden;display:grid;grid-template-rows:auto minmax(0,1fr) auto;-webkit-user-select:none;user-select:none}
+button,canvas,svg{-webkit-touch-callout:none}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;touch-action:manipulation;padding:0}
+small{display:block;font-size:.62em;opacity:.75;font-weight:600}
+.ver{font-size:13px;opacity:.45;margin:12px 0 0}
+header{display:flex;align-items:center;gap:10px;padding:max(8px,env(safe-area-inset-top)) max(14px,env(safe-area-inset-right)) 8px max(14px,env(safe-area-inset-left));background:var(--red);color:#fff;box-shadow:0 4px 0 var(--red2)}
+.brand{display:flex;align-items:center;gap:8px;flex:1;min-width:0}
+.brand .ffsvg{width:40px;height:56px}
+.brand h1{margin:0;font-size:clamp(18px,2.6vw,26px);line-height:1.05;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pill{display:flex;align-items:center;gap:6px;background:rgba(255,255,255,.18);border-radius:999px;padding:6px 12px;font-weight:800;font-size:18px;white-space:nowrap}
+.pill small{display:inline;font-size:12px;margin-left:4px}
+.seg{display:flex;background:rgba(0,0,0,.15);border-radius:999px;padding:3px}
+.seg button{min-width:44px;min-height:40px;border-radius:999px;font-size:15px;font-weight:800;padding:0 10px}
+.seg button[aria-pressed=true]{background:#fff;color:var(--red)}
+.ib{width:46px;height:46px;border-radius:50%;display:grid;place-items:center;background:rgba(0,0,0,.15)}
+.ib svg{width:24px;height:24px}
+main{position:relative;overflow:hidden}
+.screen{position:absolute;inset:0;overflow:auto;padding:14px max(16px,env(safe-area-inset-right)) 24px max(16px,env(safe-area-inset-left));-webkit-overflow-scrolling:touch}
+.screen[hidden]{display:none}
+.wrap{max-width:1100px;margin:0 auto}
+h2.sec{margin:4px 0 10px;font-size:clamp(24px,3.4vw,34px);line-height:1.15}
+nav{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;padding:6px max(12px,env(safe-area-inset-right)) max(8px,env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left));background:#fff;border-top:3px solid var(--line)}
+nav button{display:flex;flex-direction:column;align-items:center;gap:2px;padding:6px 2px;border-radius:18px;font-weight:800;font-size:15px;line-height:1.1;min-height:64px;justify-content:center}
+nav button svg{width:30px;height:30px}
+nav button[aria-current=true]{background:#dce7fb;color:var(--red)}
+nav small{font-size:11px}
+/* home */
+.scene{position:relative;border-radius:28px;overflow:hidden;background:#bfe6ff;box-shadow:0 6px 0 var(--line)}
+.scene{height:min(54vw,44vh);background:linear-gradient(to bottom,#9fdcff 0,#e3f5ff 81.8%,#c9ccd6 81.8%,#c9ccd6 84.6%,#8d93a8 84.6%)}
+.scene>svg{display:block;width:100%;height:100%}
+.scene .hot{cursor:pointer}
+.alarm{display:flex;align-items:center;justify-content:center;gap:14px;width:100%;margin:16px 0;min-height:96px;border-radius:28px;background:var(--red);color:#fff;font-size:clamp(26px,4vw,40px);font-weight:800;box-shadow:0 8px 0 var(--red2);line-height:1.1}
+.alarm{animation:flash 1.2s steps(2) infinite}
+@keyframes flash{0%{box-shadow:0 8px 0 #c8302a}50%{box-shadow:0 8px 0 var(--red2)}}
+.alarm:active{transform:translateY(5px);box-shadow:0 3px 0 var(--red2)}
+.alarm svg{width:64px;height:64px;animation:wob 1.2s ease-in-out infinite}
+@keyframes wob{0%,100%{transform:rotate(-10deg)}50%{transform:rotate(10deg)}}
+.tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(46%,190px),1fr));gap:14px}
+.tile{background:var(--card);border-radius:24px;padding:10px 10px 14px;display:flex;flex-direction:column;align-items:center;gap:4px;font-weight:800;font-size:20px;line-height:1.1;box-shadow:0 5px 0 var(--line);text-align:center}
+.tile:active{transform:translateY(3px);box-shadow:0 2px 0 var(--line)}
+.tile .ic{width:100%;max-width:150px;aspect-ratio:1}
+.tile .ic svg{width:100%;height:100%}
+.tile.done{outline:4px solid var(--yel)}
+/* cards */
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(46%,230px),1fr));gap:14px}
+.card{background:var(--card);border-radius:24px;padding:12px;display:flex;flex-direction:column;align-items:center;gap:8px;text-align:center;font-weight:800;font-size:19px;line-height:1.2;box-shadow:0 5px 0 var(--line)}
+.card .ic{width:70%;aspect-ratio:1}
+.card .ic svg{width:100%;height:100%}
+.card.heard{outline:4px solid var(--green)}
+.card.say{animation:pop .5s}
+@keyframes pop{50%{transform:scale(1.05)}}
+/* stickers */
+.rank{background:var(--card);border-radius:24px;padding:14px 18px;display:flex;align-items:center;gap:14px;box-shadow:0 5px 0 var(--line);margin-bottom:14px}
+.rank .ffsvg{width:70px;height:98px;flex:none}
+.rank b{font-size:26px;display:block;line-height:1.1}
+.bar{height:16px;border-radius:9px;background:#dfe6f3;overflow:hidden;margin-top:8px}
+.bar i{display:block;height:100%;background:var(--yel);border-radius:9px}
+.stk{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(30%,150px),1fr));gap:12px}
+.st{background:var(--card);border-radius:22px;padding:8px;display:flex;flex-direction:column;align-items:center;gap:2px;font-weight:800;font-size:16px;line-height:1.1;text-align:center;box-shadow:0 4px 0 var(--line)}
+.st .ic{width:86%;aspect-ratio:1}
+.st .ic svg{width:100%;height:100%}
+.st.off .ic{filter:grayscale(1) brightness(1.35);opacity:.35}
+.st.off{color:var(--mute)}
+details.parent{background:var(--card);border-radius:22px;padding:12px 16px;margin-top:18px;box-shadow:0 4px 0 var(--line)}
+details.parent summary{font-weight:800;font-size:20px;min-height:44px;display:flex;align-items:center}
+details.parent label{display:block;font-weight:800;margin-top:12px}
+.prow{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:6px}
+.prow select{font:inherit;font-size:17px;padding:10px 12px;border-radius:14px;border:2px solid var(--line);background:#fff;color:var(--ink);max-width:100%}
+.btn{min-height:52px;border-radius:999px;padding:0 20px;background:#dce7fb;color:var(--red);font-weight:800;font-size:18px;display:inline-flex;align-items:center;gap:8px}
+.btn.big{background:var(--green);color:#fff;font-size:22px;min-height:64px;padding:0 30px;box-shadow:0 6px 0 #25935b}
+.btn svg{width:24px;height:24px}
+/* coloring */
+.cpick{display:flex;gap:10px;overflow-x:auto;padding:4px 2px 10px}
+.cpick button{flex:none;width:76px;height:76px;border-radius:20px;background:#fff;box-shadow:0 4px 0 var(--line);padding:6px}
+.cpick button[aria-pressed=true]{outline:4px solid var(--red)}
+.cpick svg{width:100%;height:100%}
+.cbox{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:14px;align-items:start}
+.cpage{background:#fff;border-radius:24px;box-shadow:0 5px 0 var(--line);padding:10px;display:grid;place-items:center}
+.cpage svg{width:100%;max-height:calc(100vh - 390px);height:auto}
+.fz{stroke:#24304d;stroke-width:4;stroke-linejoin:round}
+.cpage .fz{cursor:pointer}
+.pal{display:grid;grid-template-columns:repeat(2,64px);gap:10px}
+.pal button{width:64px;height:64px;border-radius:50%;border:4px solid #fff;box-shadow:0 3px 0 var(--line)}
+.pal button[aria-pressed=true]{outline:5px solid var(--ink);transform:scale(1.08)}
+@media (max-aspect-ratio:1/1){.cbox{grid-template-columns:1fr}.pal{grid-template-columns:repeat(10,1fr);width:100%}.pal button{width:100%;height:auto;aspect-ratio:1}.cpage svg{max-height:calc(100vh - 470px)}}
+/* intro / modal / toast */
+.intro{position:fixed;inset:0;z-index:40;background:radial-gradient(circle at 50% 35%,#e8f2ff,#b3d2ff);display:grid;place-items:center;text-align:center;padding:20px}
+.intro[hidden]{display:none}
+.intro .ffsvg{width:min(36vh,220px);height:auto;animation:bob 2.4s ease-in-out infinite}
+@keyframes bob{50%{transform:translateY(-8px)}}
+.intro h2{font-size:clamp(32px,6vw,56px);margin:6px 0;color:var(--red);line-height:1.1}
+.go{min-height:84px;min-width:240px;border-radius:999px;background:var(--red);color:#fff;font-size:34px;font-weight:800;box-shadow:0 8px 0 var(--red2);margin-top:14px}
+#modal{position:fixed;inset:0;z-index:35;background:rgba(36,48,77,.55);display:grid;place-items:center;padding:16px}
+#modal[hidden]{display:none}
+#modal .box{background:#fff;border-radius:30px;padding:20px 22px;max-width:560px;width:100%;text-align:center;box-shadow:0 10px 0 var(--line);animation:pop .35s}
+#modal .art{width:min(180px,30vh);margin:0 auto}
+#modal .art svg,#modal .art img{width:100%;height:auto}
+#modal h3{margin:6px 0;font-size:clamp(24px,4vw,34px);line-height:1.15;color:var(--red)}
+#modal p{margin:6px 0 12px;font-size:20px;font-weight:700}
+#modal .btns{display:flex;flex-wrap:wrap;gap:10px;justify-content:center}
+#toast{position:fixed;left:50%;bottom:110px;transform:translateX(-50%);z-index:45;background:var(--ink);color:#fff;padding:12px 22px;border-radius:999px;font-size:18px;font-weight:800;max-width:90vw;text-align:center}
+#toast[hidden]{display:none}
+.conf{position:fixed;top:-20px;width:12px;height:16px;z-index:46;pointer-events:none;animation:fall linear forwards}
+@keyframes fall{to{transform:translateY(110vh) rotate(720deg)}}
+/* quiz */
+#kbq{position:fixed;inset:0;z-index:34;background:radial-gradient(circle at 50% 30%,#eef6ff,#b9d6ff);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:clamp(10px,2.4vh,24px);padding:max(16px,env(safe-area-inset-top)) 16px max(16px,env(safe-area-inset-bottom))}
+#kbq[hidden]{display:none}
+#kbq .kh{display:flex;align-items:center;gap:14px;max-width:920px}
+#kbq .ka{width:clamp(70px,11vh,110px);flex:none}
+#kbq .ka .ffsvg{width:100%;height:auto}
+#kbq .kt{font-size:clamp(22px,3vw,32px);font-weight:800;line-height:1.25;margin:0}
+#kbq .kt em{display:block;font-style:normal;font-size:.6em;color:var(--red);margin-top:4px}
+#kbq .ksay{width:72px;height:72px;border-radius:50%;background:#fff;display:grid;place-items:center;flex:none;box-shadow:0 4px 0 var(--line)}
+#kbq .ksay svg{width:36px;height:36px}
+#kbq .ko{display:flex;gap:clamp(12px,3vw,36px);justify-content:center;flex-wrap:wrap}
+#kbq .kc{width:clamp(140px,min(27vw,32vh),250px);aspect-ratio:1;border-radius:30px;background:#fff;border:6px solid transparent;display:grid;place-items:center;padding:10px;transition:transform .2s,opacity .3s,border-color .2s;box-shadow:0 6px 0 var(--line)}
+#kbq .kc svg{width:100%;height:100%}
+#kbq .kc.hl{border-color:var(--yel);transform:scale(1.08)}
+#kbq .kc.no{opacity:.15;pointer-events:none;transform:scale(.9)}
+#kbq .kc.ok{border-color:var(--green);transform:scale(1.12)}
+#kbq .kc.shake{animation:shake .4s}
+@keyframes shake{25%{transform:translateX(-10px)}75%{transform:translateX(10px)}}
+#kbq .kgo{width:104px;height:104px;border-radius:50%;background:var(--green);color:#fff;display:grid;place-items:center;box-shadow:0 7px 0 #25935b}
+#kbq .kgo svg{width:52px;height:52px}
+#kbq .kgo[hidden]{display:none}
+</style>
+</head>
+<body>
+<header>
+  <div class="brand"><span id="brandFF"></span><h1 id="h1"></h1></div>
+  <div class="pill" id="stars"></div>
+  <div class="seg" id="langSeg" role="group" aria-label="Language"><button data-l="zh">中</button><button data-l="both">中+EN</button><button data-l="en">EN</button></div>
+  <button class="ib" id="snd" aria-label="Sound"></button>
+</header>
+<main>
+  <section id="s-home" class="screen"></section>
+  <section id="s-safe" class="screen" hidden></section>
+  <section id="s-color" class="screen" hidden></section>
+  <section id="s-stick" class="screen" hidden></section>
+</main>
+<nav id="nav">
+  <button data-go="home"></button><button data-go="safe"></button><button data-go="color"></button><button data-go="stick"></button>
+</nav>
+<div class="intro" id="intro"><div><div id="introFF"></div><h2 id="introT"></h2><p id="introP" style="font-size:22px;font-weight:800;margin:0"></p><button class="go" id="goBtn"></button><p class="ver">版本 Version 12-19a</p></div></div>
+<div id="modal" hidden><div class="box"><div class="art" id="mArt"></div><h3 id="mTitle"></h3><p id="mText"></p><div class="btns" id="mBtns"></div></div></div>
+<div id="kbq" hidden></div>
+<div id="toast" hidden></div>
+<script>
+(()=>{
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const KEY='felixPolice1';
+let S={lang:'both',sound:true,stars:0,stk:{},vnat:true,name:'Felix',heard:{},gate:true,mi:0,kb:{seen:[],ok:0},vrate:1};
+try{Object.assign(S,JSON.parse(localStorage.getItem(KEY)||'{}'))}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const nmS=s=>String(s).replaceAll('{n}',S.name||'Felix');
+const L=(zh,en)=>S.lang==='zh'?nmS(zh):S.lang==='en'?nmS(en):nmS(zh)+' '+nmS(en);
+const tx=(zh,en)=>S.lang==='zh'?esc(nmS(zh)):S.lang==='en'?esc(nmS(en)):`${esc(nmS(zh))}<small>${esc(nmS(en))}</small>`;
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+
+/* ---------- sound ---------- */
+let AC=null;
+function ac(){if(!AC){try{AC=new(window.AudioContext||window.webkitAudioContext)()}catch(e){}}try{if(AC&&AC.state!=='running')AC.resume()}catch(e){}return AC}
+/* iPad: audio only starts inside a tap, so every tap resumes it and plays a silent blip (never set navigator.audioSession) */
+function unlockAudio(){const a=ac();if(!a)return;try{const b=a.createBuffer(1,1,22050),x=a.createBufferSource();x.buffer=b;x.connect(a.destination);x.start(0)}catch(e){}}
+['pointerdown','touchend','click','keydown'].forEach(t=>document.addEventListener(t,unlockAudio,{capture:true,passive:true}));
+document.addEventListener('visibilitychange',()=>{if(document.hidden){siren(false);water(false)}else if(AC&&AC.state!=='running')try{AC.resume()}catch(e){}});
+function tone(f,d=0.15,type='sine',when=0,vol=0.16,f2){const a=ac();if(!a||!S.sound)return;const o=a.createOscillator(),g=a.createGain(),t=a.currentTime+when;o.type=type;o.frequency.setValueAtTime(f,t);if(f2)o.frequency.exponentialRampToValueAtTime(f2,t+d);g.gain.setValueAtTime(0.0001,t);g.gain.exponentialRampToValueAtTime(vol,t+0.02);g.gain.exponentialRampToValueAtTime(0.0001,t+d);o.connect(g).connect(a.destination);o.start(t);o.stop(t+d+0.05)}
+let NB=null;function noise(a){if(NB)return NB;const n=a.sampleRate,b=a.createBuffer(1,n,a.sampleRate),d=b.getChannelData(0);for(let i=0;i<n;i++)d[i]=Math.random()*2-1;return NB=b}
+const SFX={tap:()=>tone(660,0.08,'triangle',0,0.1),ding:()=>{tone(880,0.15);tone(1320,0.3,'sine',0.1)},
+ win:()=>[523,659,784,1047].forEach((f,i)=>tone(f,0.35,'triangle',i*0.12)),no:()=>{tone(300,0.15,'square',0,0.05);tone(220,0.22,'square',0.15,0.05)},
+ horn:()=>{tone(330,0.28,'square',0,0.07);tone(415,0.28,'square',0,0.05);tone(330,0.3,'square',0.36,0.07);tone(415,0.3,'square',0.36,0.05)},
+ bell:()=>{for(let i=0;i<10;i++)tone(i%2?1320:1480,0.09,'triangle',i*0.09,0.12)},
+ bark:()=>{tone(520,0.09,'sawtooth',0,0.06,300);tone(560,0.1,'sawtooth',0.18,0.06,320)},
+ meow:()=>tone(700,0.45,'sine',0,0.12,1100),
+ crash:()=>{const a=ac();if(!a||!S.sound)return;const s=a.createBufferSource(),f=a.createBiquadFilter(),g=a.createGain(),t=a.currentTime;s.buffer=noise(a);f.type='lowpass';f.frequency.value=900;g.gain.setValueAtTime(0.5,t);g.gain.exponentialRampToValueAtTime(0.0001,t+0.4);s.connect(f).connect(g).connect(a.destination);s.start(t);s.stop(t+0.45)},
+ radio:()=>{const a=ac();if(!a||!S.sound)return;const b=a.createBufferSource(),f=a.createBiquadFilter(),g=a.createGain(),t=a.currentTime;b.buffer=noise(a);f.type='bandpass';f.frequency.value=1800;g.gain.setValueAtTime(0.12,t);g.gain.exponentialRampToValueAtTime(0.0001,t+0.35);b.connect(f).connect(g).connect(a.destination);b.start(t);b.stop(t+0.4);tone(1200,0.08,'square',0.4,0.05);tone(1500,0.1,'square',0.5,0.05)},
+ whistle:()=>{for(let i=0;i<6;i++)tone(i%2?2300:2500,0.06,'sine',i*0.06,0.12)},
+ coin:()=>{tone(988,0.08,'square',0,0.05);tone(1319,0.18,'square',0.07,0.05)},
+ hiss:()=>{const a=ac();if(!a||!S.sound)return;const s=a.createBufferSource(),f=a.createBiquadFilter(),g=a.createGain(),t=a.currentTime;s.buffer=noise(a);f.type='highpass';f.frequency.value=3000;g.gain.setValueAtTime(0.2,t);g.gain.exponentialRampToValueAtTime(0.0001,t+0.6);s.connect(f).connect(g).connect(a.destination);s.start(t);s.stop(t+0.65)}};
+let SIR=null;
+function siren(on){const a=ac();if(!a)return;if(on&&!SIR&&S.sound){const o=a.createOscillator(),g=a.createGain(),f=a.createBiquadFilter(),t=a.currentTime;o.type='sawtooth';f.type='lowpass';f.frequency.value=1700;g.gain.setValueAtTime(0.0001,t);g.gain.setTargetAtTime(0.05,t,0.05);for(let i=0;i<60;i++)o.frequency.setValueAtTime(i%2?700:960,t+i*0.42);o.connect(f).connect(g).connect(a.destination);o.start(t);o.stop(t+25);SIR={o,g}}
+ else if(!on&&SIR){const s=SIR;SIR=null;s.g.gain.setTargetAtTime(0.0001,a.currentTime,0.06);setTimeout(()=>{try{s.o.stop()}catch(e){}},400)}}
+let WAT=null;
+function water(on,foam){const a=ac();if(!a)return;if(on&&!WAT&&S.sound){const s=a.createBufferSource(),f=a.createBiquadFilter(),g=a.createGain();s.buffer=noise(a);s.loop=true;f.type='bandpass';f.frequency.value=foam?2600:1200;f.Q.value=0.7;g.gain.setValueAtTime(0.0001,a.currentTime);g.gain.setTargetAtTime(0.12,a.currentTime,0.05);s.connect(f).connect(g).connect(a.destination);s.start();WAT={s,g}}
+ else if(!on&&WAT){const w=WAT;WAT=null;w.g.gain.setTargetAtTime(0.0001,a.currentTime,0.05);setTimeout(()=>{try{w.s.stop()}catch(e){}},300)}}
+
+/* ---------- speech: natural recorded voices (vox/) with the iPad voice as fallback ---------- */
+const SY=window.speechSynthesis;let VO=[];
+const lv=()=>{try{VO=SY.getVoices()}catch(e){}};if(SY){lv();try{SY.onvoiceschanged=lv}catch(e){}}
+/* rank voices: natural / premium / enhanced first, never the novelty or robotic ones */
+const VBAD=/albert|bad news|bahh|bells|boing|bubbles|cellos|good news|jester|organ|superstar|trinoids|whisper|wobble|zarvox|fred|junior|ralph|kathy|eddy|flo\b|grandma|grandpa|reed|rocko|sandy|shelley|novelty|compact/i;
+const vlang=v=>v.lang.replace('_','-').toLowerCase();
+function vscore(v,l){const lo=l.toLowerCase(),n=vlang(v),nm=v.name;let s=0;if(n===lo)s=50;else if(lo==='zh-cn'&&(n==='zh-hans'||n==='cmn-cn'))s=48;else if(n.slice(0,2)===lo.slice(0,2))s=lo==='zh-cn'&&/tw|hk/.test(n)?8:22;else return -1;
+ if(VBAD.test(nm))s-=45;if(/premium|高级|高級|優質/i.test(nm))s+=34;if(/enhanced|增强|增強|improved/i.test(nm))s+=24;if(/natural|neural/i.test(nm))s+=30;if(/google/i.test(nm))s+=16;
+ if(lo==='zh-cn'&&/xiaoyi|xiaoxiao|yunxi|lili|tingting|yu-?shu|lilian|婷婷|莉莉/i.test(nm))s+=10;if(lo==='en-us'&&/\bana\b|ava|zoe|aria|jenny|samantha|allison|nicky|evan/i.test(nm))s+=8;if(lo==='en-us'&&/\bana\b|xiaoyi/i.test(nm))s+=6;return s}
+function vlist(l){return VO.map(v=>[v,vscore(v,l)]).filter(x=>x[1]>=0).sort((a,b)=>b[1]-a[1]).map(x=>x[0])}
+function voice(l){const k=l==='zh-CN'?'vzh':'ven',want=S[k];if(want){const v=VO.find(x=>x.name===want);if(v)return v}return vlist(l)[0]}
+function utter(t,l){const u=new SpeechSynthesisUtterance(nmS(t));u.lang=l;const v=voice(l);if(v)u.voice=v;const nat=v&&/premium|enhanced|natural|neural|google|高级|增强/i.test(v.name);u.rate=(l==='zh-CN'?0.95:0.92)*(S.vrate||1);u.pitch=nat?1.05:1.12;return u}
+function speak1(t,l,queue){if(!SY)return;try{if(!queue)SY.cancel();SY.speak(utter(t,l))}catch(e){}}
+/* Natural voice: every line the game says is pre-recorded with child-friendly neural voices (vox/).
+   Lines are split into sentences and each sentence is looked up by a hash; anything not recorded
+   (for example a custom name or a score) falls back to the iPad's own voice. */
+const VX={last:'',err:'',q:[],busy:false,src:null,buf:new Map(),pk:new Map(),gen:0},VEND='。！？!?…';
+function vseg(t){t=nmS(String(t)).replace(/<[^>]*>/g,' ').replace(/\s+/g,' ').trim();const out=[];let b='';for(let i=0;i<t.length;i++){const ch=t[i];b+=ch;if(VEND.includes(ch)){while(i+1<t.length&&VEND.includes(t[i+1]))b+=t[++i];out.push(b);b=''}else if(ch==='.'&&t[i+1]===' '){out.push(b);b=''}}out.push(b);return out.map(x=>x.trim()).filter(x=>x&&/[A-Za-z0-9\u4e00-\u9fff]/.test(x))}
+function vkey(l,p){let h=0x811c9dc5;const x=l+'|'+p;for(let i=0;i<x.length;i++){h^=x.charCodeAt(i);h=Math.imul(h,0x01000193)>>>0}return('0000000'+h.toString(16)).slice(-8)}
+const vrec=it=>S.vnat!==false&&window.VOX&&VOX.k[vkey(it.l,it.t)];
+async function vbytes(e){const url='vox/'+VOX.p[e[0]]+(VOX.v?'?v='+VOX.v:''),off=e[1],len=e[2];let full=VX.pk.get(url);
+ if(!full){const r=await fetch(url,{headers:{Range:`bytes=${off}-${off+len-1}`}});if(r.status===206)return r.arrayBuffer();if(!r.ok)throw new Error('vox');full=r.arrayBuffer();VX.pk.set(url,full)}
+ return (await full).slice(off,off+len)}
+async function vclip(k){if(VX.buf.has(k))return VX.buf.get(k);const a=ac(),ab=await vbytes(VOX.k[k]);const buf=await new Promise((res,rej)=>a.decodeAudioData(ab,res,rej));VX.buf.set(k,buf);if(VX.buf.size>250)VX.buf.delete(VX.buf.keys().next().value);return buf}
+function vstop(){VX.gen++;VX.q=[];VX.busy=false;if(VX.src){try{VX.src.onended=null;VX.src.stop()}catch(e){}VX.src=null}try{SY&&SY.cancel()}catch(e){}}
+function vnext(){const g=VX.gen,it=VX.q.shift();if(!it){VX.busy=false;return}VX.busy=true;if(it.fn){try{it.fn()}catch(e){}if(g===VX.gen)vnext();return}const a=ac();
+ if(!vrec(it)||!a){vdev(it,g);return}
+ if(a.state!=='running'){let ok=false;const t=setTimeout(()=>{if(!ok&&g===VX.gen){ok=true;vdev(it,g)}},1800);try{a.resume().then(()=>{if(ok||g!==VX.gen)return;ok=true;clearTimeout(t);VX.q.unshift(it);vnext()})}catch(e){}return}
+ vclip(vkey(it.l,it.t)).then(buf=>{if(g!==VX.gen)return;const s=a.createBufferSource();s.buffer=buf;s.connect(a.destination);s.onended=()=>{if(g===VX.gen){VX.src=null;vnext()}};VX.src=s;s.start();VX.last='clip'}).catch(e=>{VX.err=String(e&&e.message||e).slice(0,80);if(g===VX.gen)vdev(it,g)})}
+function vdev(it,g){VX.last='device';if(!SY){vnext();return}let t=it.t;while(VX.q.length&&VX.q[0].l===it.l&&!VX.q[0].fn&&!vrec(VX.q[0]))t+=' '+VX.q.shift().t;
+ let done=false,to=0;const fin=()=>{if(done||g!==VX.gen)return;done=true;clearTimeout(to);vnext()};
+ try{const u=utter(t,it.l==='zh'?'zh-CN':'en-US');u.onend=fin;u.onerror=fin;to=setTimeout(fin,2500+t.length*(it.l==='zh'?420:120));SY.speak(u)}catch(e){fin()}}
+function say(zh,en,queue){if(!S.sound)return;try{if(!queue)vstop();if(S.lang!=='en'&&zh)for(const t of vseg(zh))VX.q.push({l:'zh',t});if(S.lang!=='zh'&&en)for(const t of vseg(en))VX.q.push({l:'en',t});if(!VX.busy)vnext()}catch(e){}}
+function cue(fn){if(!S.sound){fn();return}VX.q.push({fn});if(!VX.busy)vnext()}
+
+/* ---------- Felix the police officer (his own face under the cap) ---------- */
+let fN=0;
+const CHK=(x,y,w,h,n)=>{let r=`<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="#fff"/>`;for(let i=0;i<n;i+=2)r+=`<rect x="${x+i*w/n}" y="${y}" width="${w/n}" height="${h}" fill="#1f57c3"/>`;return r};
+function ff(g={},mood='smile',attrs=''){const all=g===true,G=k=>all||g[k],u='ff'+(++fN),src=S.photo||`img/face-${mood}.jpg`;
+ return `<svg class="ffsvg" ${attrs} viewBox="0 0 120 170"><defs><clipPath id="${u}"><circle cx="60" cy="58" r="22"/></clipPath></defs>
+${G('pants')?'<path d="M40 112h40l-1 36H64l-4-24-4 24H41z" fill="#1d2d5a"/><rect x="33" y="109" width="54" height="6" fill="#24304d"/><rect x="56" y="109" width="8" height="6" fill="#ffc83d"/>':'<path d="M41 110h38l-1 16H42z" fill="#3d5afe"/><rect x="45" y="124" width="11" height="25" rx="5" fill="#f3c9a4"/><rect x="64" y="124" width="11" height="25" rx="5" fill="#f3c9a4"/>'}
+${G('shoes')?'<path d="M39 144h20v16H32q0-10 7-16zM61 144h20q7 6 7 16H61z" fill="#15151c"/><path d="M36 150h6M76 150h6" stroke="#fff" stroke-width="2" opacity=".6"/>':'<ellipse cx="50" cy="156" rx="11" ry="5" fill="#fff" stroke="#ccc"/><ellipse cx="70" cy="156" rx="11" ry="5" fill="#fff" stroke="#ccc"/>'}
+${G('shirt')?'<path d="M35 82q25-11 50 0l4 30H31z" fill="#7fb3e8"/><path d="M36 84l-13 25 9 5 11-20zM84 84l13 25-9 5-11-20z" fill="#7fb3e8"/><path d="M52 80l8 10 8-10" fill="none" stroke="#1d2d5a" stroke-width="3"/><rect x="35" y="82" width="12" height="5" rx="2" fill="#1d2d5a"/><rect x="73" y="82" width="12" height="5" rx="2" fill="#1d2d5a"/><rect x="40" y="94" width="12" height="9" rx="2" fill="none" stroke="#5d93cc" stroke-width="2"/>':'<path d="M37 82q23-9 46 0l3 32H34z" fill="#ff8a3d"/><path d="M38 84l-12 23 8 4 10-19zM82 84l12 23-8 4-10-19z" fill="#ff8a3d"/>'}
+${G('badge')?'<path d="M68 90l2.6 5.4 5.9.8-4.3 4.1 1 5.9-5.2-2.8-5.2 2.8 1-5.9-4.3-4.1 5.9-.8z" fill="#ffc83d" stroke="#d9a300" stroke-width="1.2"/>':''}
+${G('radio')?'<rect x="78" y="84" width="9" height="16" rx="2" fill="#24304d"/><path d="M84 84v-8" stroke="#24304d" stroke-width="2.5" stroke-linecap="round"/><circle cx="82.5" cy="89" r="1.6" fill="#3cc47c"/>':''}
+<circle cx="27" cy="110" r="6.5" fill="#f3c9a4"/><circle cx="93" cy="110" r="6.5" fill="#f3c9a4"/>
+<circle cx="60" cy="58" r="24" fill="#f3c9a4"/><image href="${src}" x="36" y="34" width="48" height="48" preserveAspectRatio="xMidYMid slice" clip-path="url(#${u})"/>
+${G('cap')?`<path d="M31 40q0-30 29-30t29 30z" fill="#1d2d5a"/>${CHK(31,33,58,8,8)}<path d="M27 41h66q2 7-6 9H33q-8-2-6-9z" fill="#111"/><path d="M60 14l4 5h6l-3 5 2 6-9-3-9 3 2-6-3-5h6z" fill="#ffc83d"/>`:''}
+</svg>`}
+
+/* ---------- original pictures ---------- */
+const BGc=c=>`<circle cx="60" cy="60" r="58" fill="${c}"/>`;
+const SV=(bg,b)=>`<svg viewBox="0 0 120 120">${BGc(bg)}${b}</svg>`;
+/* a simple person: feet at (x,y) */
+const PER=(x,y,s,shirt,hair,extra='',skin='#f3c9a4',legs='#24304d')=>`<g transform="translate(${x} ${y}) scale(${s})"><path d="M-11 -20l-7 16M11 -20l7 16" stroke="${shirt}" stroke-width="6" stroke-linecap="round"/><circle cx="-18" cy="-3" r="3.2" fill="${skin}"/><circle cx="18" cy="-3" r="3.2" fill="${skin}"/><path d="M-11 -22h22l3 24h-28z" fill="${shirt}"/><rect x="-9" y="1" width="7" height="19" rx="3" fill="${legs}"/><rect x="2" y="1" width="7" height="19" rx="3" fill="${legs}"/><circle cx="0" cy="-34" r="10" fill="${skin}"/><path d="M-10 -36q1-12 10-12t10 12q-3-6-10-6t-10 6z" fill="${hair}"/><circle cx="-3.5" cy="-34" r="1.4" fill="#24304d"/><circle cx="3.5" cy="-34" r="1.4" fill="#24304d"/><path d="M-3 -30q3 2.5 6 0" stroke="#24304d" stroke-width="1.5" fill="none"/>${extra}</g>`;
+const PCAP=`<path d="M-11 -40q0-11 11-11t11 11z" fill="#1d2d5a"/>${CHK(-11,-43,22,4,6)}<path d="M-13 -39h26q0 3-4 4h-18q-4-1-4-4z" fill="#111"/><circle cx="0" cy="-47" r="2" fill="#ffc83d"/>`;
+const STAR=(x,y,r,c='#ffc83d')=>{let d='';for(let i=0;i<10;i++){const a=-Math.PI/2+i*Math.PI/5,q=i%2?r*0.45:r;d+=(i?'L':'M')+(x+Math.cos(a)*q).toFixed(1)+' '+(y+Math.sin(a)*q).toFixed(1)}return`<path d="${d}z" fill="${c}"/>`};
+const THIEFG=`<path d="M12 -20q6-3 12 2" stroke="#fff" stroke-width="6" stroke-linecap="round"/><path d="M-11 -20l-7 16" stroke="#fff" stroke-width="6" stroke-linecap="round"/><circle cx="-18" cy="-3" r="3.2" fill="#f3c9a4"/><path d="M-11 -22h22l3 24h-28z" fill="#fff"/><path d="M-12 -17h24M-13 -11h26M-13 -5h26M-14 1h28" stroke="#24304d" stroke-width="3"/><rect x="-9" y="1" width="7" height="19" rx="3" fill="#24304d"/><rect x="2" y="1" width="7" height="19" rx="3" fill="#24304d"/><circle cx="0" cy="-34" r="10" fill="#f3c9a4"/><path d="M-11 -36q0-13 11-13t11 13z" fill="#3a3f52"/><rect x="-12" y="-38" width="24" height="4" rx="2" fill="#5a6585"/><rect x="-9.5" y="-36" width="19" height="5.5" rx="2.7" fill="#111"/><circle cx="-4" cy="-33.3" r="1.6" fill="#fff"/><circle cx="4" cy="-33.3" r="1.6" fill="#fff"/><path d="M-3 -28q3 2 6 0" stroke="#24304d" stroke-width="1.5" fill="none"/><path d="M18 -22q14-2 15 12 1 13-12 13-11 0-9-13z" fill="#c4a06a"/><path d="M19 -22q4-4 8 0" stroke="#8a6a3a" stroke-width="2" fill="none"/>`;
+const KIDG=(shirt,hat,skin='#f3c9a4',hair='#6b4a2e')=>PER(0,0,1,shirt,hair,hat?`<path d="M-11 -39q0-12 11-12t11 12z" fill="${hat}"/><rect x="-2" y="-41" width="17" height="4" rx="2" fill="${hat}"/>`:'',skin,'#3d5afe');
+const ART={
+ policecar:SV('#e4ecff','<path d="M10 80V64l14-18h52l18 18h14v16z" fill="#fff" stroke="#c9ccd6" stroke-width="2"/><rect x="10" y="66" width="98" height="9" fill="#1f57c3"/><path d="M30 50h18v13H22zM54 50h18l12 13H54z" fill="#bfe6ff"/><rect x="44" y="38" width="12" height="8" rx="2" fill="#e63b2e"/><rect x="56" y="38" width="12" height="8" rx="2" fill="#3aa7e8"/><circle cx="32" cy="82" r="10" fill="#2a2a3a"/><circle cx="88" cy="82" r="10" fill="#2a2a3a"/><circle cx="32" cy="82" r="4" fill="#ccc"/><circle cx="88" cy="82" r="4" fill="#ccc"/>'),
+ firetruck:SV('#ffe9c7','<rect x="12" y="48" width="64" height="34" rx="4" fill="#e63b2e"/><path d="M76 54h16l14 16v12H76z" fill="#e63b2e"/><path d="M80 58h11l9 12H80z" fill="#bfe6ff"/><rect x="16" y="38" width="58" height="6" rx="2" fill="#c9ccd6"/><rect x="12" y="68" width="94" height="5" fill="#ffc83d"/><circle cx="32" cy="84" r="10" fill="#2a2a3a"/><circle cx="88" cy="84" r="10" fill="#2a2a3a"/>'),
+ ambulance:SV('#e8f6ef','<rect x="12" y="44" width="66" height="38" rx="5" fill="#fff" stroke="#c9ccd6" stroke-width="2"/><path d="M78 52h14l14 16v14H78z" fill="#fff" stroke="#c9ccd6" stroke-width="2"/><path d="M82 56h9l10 12H82z" fill="#bfe6ff"/><path d="M38 54h10v8h8v10h-8v8H38v-8h-8V62h8z" fill="#e63b2e"/><circle cx="32" cy="84" r="9" fill="#2a2a3a"/><circle cx="90" cy="84" r="9" fill="#2a2a3a"/>'),
+ bus:SV('#fff0d6','<rect x="12" y="40" width="96" height="42" rx="8" fill="#ffc83d"/><g fill="#bfe6ff"><rect x="18" y="46" width="16" height="14" rx="2"/><rect x="38" y="46" width="16" height="14" rx="2"/><rect x="58" y="46" width="16" height="14" rx="2"/><rect x="78" y="46" width="24" height="14" rx="2"/></g><circle cx="32" cy="84" r="9" fill="#2a2a3a"/><circle cx="88" cy="84" r="9" fill="#2a2a3a"/>'),
+ officer:SV('#e4ecff',PER(60,92,1.75,'#7fb3e8','#6b4a2e',PCAP+'<path d="M5 -16l1.3 2.7 3 .4-2.2 2 .5 3-2.6-1.4-2.6 1.4.5-3-2.2-2 3-.4z" fill="#ffc83d"/>','#f3c9a4','#1d2d5a')),
+ chef:SV('#fff0d6',PER(60,92,1.75,'#fff','#24304d','<path d="M-9 -41q-8-3-6-10 3-6 9-4 3-6 7-5 6 1 6 6 7 0 7 6-1 6-6 6v3h-17z" fill="#fff" stroke="#c9ccd6" stroke-width="1.2"/>','#e0a77a')),
+ builder:SV('#fff0d6',PER(60,92,1.75,'#ff8a3d','#8a5a34','<path d="M-12 -38q0-13 12-13t12 13z" fill="#ffc83d"/><rect x="-14" y="-40" width="28" height="4" rx="2" fill="#e0a800"/><path d="M-11 -14h22M-12 -6h24" stroke="#f4e04d" stroke-width="3"/>','#c68650')),
+ bird:SV('#dff1ff','<ellipse cx="58" cy="66" rx="26" ry="18" fill="#fff" stroke="#c9ccd6" stroke-width="2"/><circle cx="80" cy="50" r="13" fill="#fff" stroke="#c9ccd6" stroke-width="2"/><path d="M92 50l14 4-14 4z" fill="#ffb020"/><circle cx="83" cy="47" r="2.5" fill="#24304d"/><path d="M36 60q14-20 34-6" fill="#c9ccd6"/><path d="M50 84v12M62 84v12" stroke="#ffb020" stroke-width="3"/>'),
+ cat:SV('#e1f7ea','<ellipse cx="60" cy="86" rx="24" ry="18" fill="#9aa1b5"/><circle cx="60" cy="54" r="20" fill="#9aa1b5"/><path d="M42 46l2-20 14 12zM78 46l-2-20-14 12z" fill="#9aa1b5"/><circle cx="53" cy="52" r="3" fill="#24304d"/><circle cx="67" cy="52" r="3" fill="#24304d"/><path d="M56 60q4 4 8 0" stroke="#24304d" stroke-width="2" fill="none"/><path d="M82 92q20 0 16-22" stroke="#9aa1b5" stroke-width="7" fill="none" stroke-linecap="round"/>'),
+ rabbit:SV('#fff0d6','<ellipse cx="50" cy="34" rx="7" ry="22" fill="#fff" stroke="#e0d6c8" stroke-width="2"/><ellipse cx="70" cy="34" rx="7" ry="22" fill="#fff" stroke="#e0d6c8" stroke-width="2"/><ellipse cx="60" cy="88" rx="24" ry="20" fill="#fff" stroke="#e0d6c8" stroke-width="2"/><circle cx="60" cy="60" r="18" fill="#fff" stroke="#e0d6c8" stroke-width="2"/><circle cx="54" cy="58" r="2.5" fill="#24304d"/><circle cx="66" cy="58" r="2.5" fill="#24304d"/><circle cx="60" cy="65" r="3" fill="#ff9ac0"/>'),
+ policedog:SV('#e4ecff','<ellipse cx="62" cy="86" rx="30" ry="18" fill="#a0672e"/><rect x="40" y="72" width="44" height="24" rx="6" fill="#1f57c3"/><rect x="40" y="80" width="44" height="5" fill="#fff"/><circle cx="46" cy="52" r="20" fill="#a0672e"/><path d="M30 44l4-24 12 16zM58 40l4-22 6 22z" fill="#5a3a1a"/><path d="M40 50q6-10 12 0" fill="#5a3a1a"/><ellipse cx="30" cy="60" rx="12" ry="8" fill="#c8945e"/><circle cx="21" cy="58" r="4" fill="#24304d"/><circle cx="42" cy="48" r="2.6" fill="#24304d"/><circle cx="54" cy="48" r="2.6" fill="#24304d"/><path d="M90 80q16-6 14-22" stroke="#a0672e" stroke-width="7" fill="none" stroke-linecap="round"/>'),
+ puppy:SV('#fff0d6','<ellipse cx="62" cy="86" rx="26" ry="17" fill="#f0c890"/><circle cx="54" cy="56" r="20" fill="#f0c890"/><ellipse cx="36" cy="56" rx="7" ry="14" fill="#a0672e"/><ellipse cx="72" cy="56" rx="7" ry="14" fill="#a0672e"/><circle cx="47" cy="52" r="2.6" fill="#24304d"/><circle cx="61" cy="52" r="2.6" fill="#24304d"/><ellipse cx="54" cy="62" rx="5" ry="4" fill="#24304d"/><path d="M50 70q4 4 8 0" stroke="#e63b2e" stroke-width="3" fill="none"/><rect x="42" y="72" width="26" height="5" rx="2" fill="#e63b2e"/><path d="M86 80q14-4 12-18" stroke="#f0c890" stroke-width="7" fill="none" stroke-linecap="round"/>'),
+ stopkid:SV('#ffe3df','<rect x="18" y="20" width="26" height="62" rx="8" fill="#24304d"/><circle cx="31" cy="34" r="8" fill="#e63b2e"/><circle cx="31" cy="51" r="8" fill="#5a5a5a"/><circle cx="31" cy="68" r="8" fill="#5a5a5a"/><rect x="28" y="82" width="6" height="26" fill="#5a6585"/>'+PER(78,104,1.5,'#3cc47c','#6b4a2e','<path d="M18 -20l6 -18" stroke="#f3c9a4" stroke-width="5" stroke-linecap="round"/>','#f3c9a4','#3d5afe')),
+ runkid:SV('#f1f1f6','<rect x="8" y="80" width="104" height="22" fill="#8d93a8"/><path d="M12 91h20M44 91h20M76 91h20" stroke="#fff" stroke-width="3"/><circle cx="48" cy="34" r="9" fill="#f3c9a4"/><path d="M40 46h16l4 22H38z" fill="#ff8a3d"/><path d="M42 50l-12 10M56 50l14-10M44 68l-8 16M54 68l12 14" stroke="#ff8a3d" stroke-width="6" stroke-linecap="round"/><path d="M84 66h22v14H80z" fill="#3aa7e8"/><circle cx="88" cy="82" r="5" fill="#24304d"/><circle cx="102" cy="82" r="5" fill="#24304d"/>'),
+ walkgreen:SV('#e1f7ea','<rect x="28" y="16" width="64" height="88" rx="12" fill="#24304d"/><circle cx="60" cy="36" r="8" fill="#3cc47c"/><path d="M56 46h10l4 18-4 2-3-10-4 12 8 14-5 3-9-14-4 14-5-2 5-18 2-12-6 6-4-3z" fill="#3cc47c"/>'),
+ walkred:SV('#ffe3df','<rect x="28" y="16" width="64" height="88" rx="12" fill="#24304d"/><circle cx="60" cy="36" r="8" fill="#e63b2e"/><path d="M52 46h16v26h-4v20h-8V72h-4z" fill="#e63b2e"/><path d="M50 48l-4 20M70 48l4 20" stroke="#e63b2e" stroke-width="5" stroke-linecap="round"/>'),
+ seatbelt:SV('#e4ecff','<path d="M34 22h52q8 0 8 10v40H26V32q0-10 8-10z" fill="#3a3f52"/><rect x="22" y="70" width="76" height="26" rx="8" fill="#3a3f52"/><path d="M80 24L38 92" stroke="#e8e8f0" stroke-width="9"/><rect x="34" y="86" width="16" height="10" rx="2" fill="#9aa1b5"/>'),
+ balloon:SV('#e4ecff','<ellipse cx="60" cy="46" rx="24" ry="28" fill="#ff5a7a"/><path d="M56 74h8l-4 6z" fill="#ff5a7a"/><path d="M60 80q-8 12 0 22t0 14" stroke="#24304d" stroke-width="2.5" fill="none"/>'),
+ crown:SV('#f3e8ff','<path d="M22 84l-6-46 24 18 20-28 20 28 24-18-6 46z" fill="#ffc83d" stroke="#d9a300" stroke-width="3"/><circle cx="60" cy="66" r="7" fill="#e63b2e"/>'),
+ chefhat:SV('#e8f6ef','<path d="M38 74V60q-16-4-12-20 6-14 20-8 6-14 20-10 14 0 18 12 16-2 18 12 0 14-14 14v14z" fill="#fff" stroke="#c9ccd6" stroke-width="3"/><rect x="38" y="74" width="46" height="16" rx="3" fill="#fff" stroke="#c9ccd6" stroke-width="3"/>'),
+ askfirst:SV('#e1f7ea',PER(38,104,1.4,'#3aa7e8','#6b4a2e','','#f3c9a4','#3d5afe')+PER(86,104,1.4,'#ff8a3d','#24304d','','#c68650','#3d5afe')+'<rect x="54" y="80" width="14" height="14" rx="2" fill="#e63b2e"/><path d="M22 18h40q6 0 6 6v14q0 6-6 6H36l-8 8v-8h-6q-6 0-6-6V24q0-6 6-6z" fill="#fff"/><text x="42" y="38" text-anchor="middle" font-size="18" font-weight="800" fill="#1f57c3" font-family="Arial">?</text>'),
+ grab:SV('#ffe3df',PER(38,104,1.4,'#3aa7e8','#6b4a2e','<path d="M18 -20l14 -2" stroke="#f3c9a4" stroke-width="5" stroke-linecap="round"/>','#f3c9a4','#3d5afe')+PER(88,104,1.4,'#ff8a3d','#24304d','<path d="M-5 -31v6M5 -31v6" stroke="#3aa7e8" stroke-width="2"/>','#c68650','#3d5afe')+'<rect x="60" y="64" width="14" height="14" rx="2" fill="#e63b2e"/>'),
+ giveback:SV('#e1f7ea','<path d="M16 84q20-4 34-14h24q6 0 6 6t-6 6H58" stroke="#f3c9a4" stroke-width="12" fill="none" stroke-linecap="round" stroke-linejoin="round"/><rect x="58" y="48" width="22" height="22" rx="3" fill="#e63b2e"/><path d="M58 59h22M69 48v22" stroke="#ffc83d" stroke-width="4"/><path d="M90 30c-6-8-18 0-10 8l10 9 10-9c8-8-4-16-10-8z" fill="#ff5a7a"/>'),
+ hide:SV('#f1f1f6',`<g transform="translate(56 100) scale(1.75)">${THIEFG}</g>`),
+ thief:SV('#f1f1f6',`<g transform="translate(56 100) scale(1.75)">${THIEFG}</g>`),
+ radio:SV('#e4ecff','<rect x="40" y="34" width="40" height="70" rx="8" fill="#24304d"/><rect x="66" y="12" width="6" height="26" rx="3" fill="#24304d"/><rect x="46" y="42" width="28" height="18" rx="3" fill="#8fd6ff"/><g fill="#5a6585"><circle cx="52" cy="72" r="4"/><circle cx="68" cy="72" r="4"/><circle cx="52" cy="88" r="4"/><circle cx="68" cy="88" r="4"/></g><circle cx="74" cy="38" r="3" fill="#3cc47c"/>'),
+ banana:SV('#fff0d6','<path d="M24 40q4 50 56 56 14 2 16-6-40-6-52-56-12-6-20 6z" fill="#ffd34d" stroke="#d9a300" stroke-width="3"/><path d="M24 40l-6-8" stroke="#8a5a34" stroke-width="5" stroke-linecap="round"/>'),
+ drum:SV('#ffe3df','<ellipse cx="60" cy="48" rx="34" ry="12" fill="#fff" stroke="#c9ccd6" stroke-width="3"/><path d="M26 48v34q34 22 68 0V48q-34 22-68 0z" fill="#e63b2e"/><path d="M26 62l14 22M48 70l12 22M72 70l-10 22M94 62l-14 22" stroke="#ffc83d" stroke-width="3"/><path d="M70 30l26-22M50 30L28 8" stroke="#a06a3c" stroke-width="5" stroke-linecap="round"/>'),
+ policecap:SV('#e4ecff',`<path d="M24 68q0-44 36-44t36 44z" fill="#1d2d5a"/>${CHK(24,56,72,14,8)}<path d="M16 70h88q2 12-10 16H26q-12-4-10-16z" fill="#111"/>${STAR(60,40,11)}`),
+ zebra:SV('#e1f7ea','<rect x="8" y="58" width="104" height="44" fill="#8d93a8"/><g fill="#fff"><rect x="30" y="62" width="60" height="6"/><rect x="30" y="74" width="60" height="6"/><rect x="30" y="86" width="60" height="6"/><rect x="30" y="98" width="60" height="4"/></g>'+PER(48,84,1.1,'#3cc47c','#6b4a2e','','#f3c9a4','#3d5afe')+PER(70,84,1.5,'#a46bd6','#8a5a34')+'<path d="M58 70l7-2" stroke="#f3c9a4" stroke-width="4" stroke-linecap="round"/>'),
+ roadcar:SV('#ffe3df','<rect x="8" y="58" width="104" height="44" fill="#8d93a8"/><path d="M12 80h20M44 80h20M76 80h20" stroke="#fff" stroke-width="3"/>'+PER(50,92,1.1,'#ff8a3d','#6b4a2e','','#f3c9a4','#3d5afe')+'<path d="M76 64h28v20H70z" fill="#3aa7e8"/><circle cx="80" cy="86" r="5" fill="#24304d"/><circle cx="98" cy="86" r="5" fill="#24304d"/>'),
+ phone000:SV('#ffe3df','<rect x="36" y="14" width="48" height="92" rx="10" fill="#24304d"/><rect x="41" y="24" width="38" height="66" rx="4" fill="#fff"/><text x="60" y="64" text-anchor="middle" font-size="22" font-weight="800" fill="#e63b2e" font-family="Arial,sans-serif">000</text>'),
+ phonemum:SV('#fff0d6','<rect x="36" y="14" width="48" height="92" rx="10" fill="#24304d"/><rect x="41" y="24" width="38" height="66" rx="4" fill="#fff"/>'+PER(60,70,0.8,'#a46bd6','#8a5a34')+'<path d="M60 86c-3-4-9 0-5 4l5 4 5-4c4-4-2-8-5-4z" fill="#ff5a7a"/>'),
+ icecream:SV('#fff0d6','<path d="M44 58h32l-16 50z" fill="#e2a45a"/><circle cx="50" cy="50" r="14" fill="#ff9ac0"/><circle cx="70" cy="50" r="14" fill="#fff3c4"/><circle cx="60" cy="36" r="14" fill="#a5e0ff"/>'),
+ ball:SV('#e4ecff','<circle cx="60" cy="62" r="34" fill="#fff"/><path d="M60 28a34 34 0 0 1 30 18L60 62z" fill="#e63b2e"/><path d="M90 78a34 34 0 0 1-30 18V62z" fill="#3aa7e8"/><path d="M30 78a34 34 0 0 1 0-32l30 16z" fill="#ffc83d"/>'),
+ bikehelmet:SV('#e1f7ea','<path d="M20 74q0-46 42-46 38 0 40 42z" fill="#3aa7e8"/><path d="M40 40l8 16M58 34v20M76 38l-6 18" stroke="#1f57c3" stroke-width="6" stroke-linecap="round"/><path d="M16 74h88" stroke="#24304d" stroke-width="6" stroke-linecap="round"/><path d="M30 76q8 20 20 18M90 76q-8 20-20 18" stroke="#24304d" stroke-width="3" fill="none"/>'),
+ station:SV('#dff1ff','<rect x="18" y="40" width="84" height="62" fill="#dfe8f7"/><rect x="12" y="32" width="96" height="12" fill="#1d2d5a"/><rect x="34" y="48" width="52" height="12" rx="3" fill="#1f57c3"/><rect x="50" y="70" width="20" height="32" fill="#1d2d5a"/><g fill="#bfe6ff"><rect x="26" y="70" width="16" height="14"/><rect x="78" y="70" width="16" height="14"/></g><rect x="56" y="20" width="8" height="12" rx="2" fill="#3aa7e8"/>'),
+ school:SV('#e1f7ea','<rect x="20" y="48" width="80" height="54" fill="#ffd28f"/><path d="M14 50l46-28 46 28z" fill="#3cc47c"/><rect x="52" y="74" width="16" height="28" fill="#a06a3c"/><g fill="#bfe6ff"><rect x="28" y="60" width="16" height="14"/><rect x="76" y="60" width="16" height="14"/></g>'),
+ mall:SV('#fff0d6','<rect x="14" y="44" width="92" height="58" fill="#ffb3c7"/><path d="M10 44h100l-6-14H16z" fill="#e63b2e"/><path d="M16 30h12v14H16zM40 30h12v14H40zM64 30h12v14H64zM88 30h12v14H88z" fill="#fff"/><rect x="46" y="70" width="28" height="32" fill="#bfe6ff"/><rect x="22" y="56" width="18" height="16" fill="#bfe6ff"/><rect x="80" y="56" width="18" height="16" fill="#bfe6ff"/>'),
+ crossing:SV('#e1f7ea','<rect x="8" y="64" width="104" height="38" fill="#8d93a8"/><g fill="#fff"><rect x="44" y="66" width="32" height="5"/><rect x="44" y="76" width="32" height="5"/><rect x="44" y="86" width="32" height="5"/><rect x="44" y="96" width="32" height="5"/></g><rect x="84" y="12" width="20" height="46" rx="5" fill="#24304d"/><circle cx="94" cy="22" r="5" fill="#e63b2e"/><circle cx="94" cy="35" r="5" fill="#5a5a5a"/><circle cx="94" cy="48" r="5" fill="#3cc47c"/><rect x="91" y="58" width="6" height="8" fill="#5a6585"/>'),
+ helpkid:SV('#e4ecff',PER(44,100,1.6,'#7fb3e8','#6b4a2e',PCAP,'#f3c9a4','#1d2d5a')+PER(84,100,1.15,'#ffc83d','#24304d','','#c68650','#3d5afe')+'<path d="M62 84l8 0" stroke="#f3c9a4" stroke-width="5" stroke-linecap="round"/><path d="M96 26c-4-6-14 0-8 6l8 7 8-7c6-6-4-12-8-6z" fill="#ff5a7a"/>'),
+ officerwave:SV('#e4ecff',PER(60,100,1.75,'#7fb3e8','#6b4a2e',PCAP+'<path d="M11 -20l10 -18" stroke="#7fb3e8" stroke-width="6" stroke-linecap="round"/><circle cx="22" cy="-40" r="3.4" fill="#f3c9a4"/>','#f3c9a4','#1d2d5a')+'<path d="M96 24c-4-6-14 0-8 6l8 7 8-7c6-6-4-12-8-6z" fill="#ff5a7a"/>'),
+ stranger:SV('#f1f1f6',PER(36,102,1.25,'#3aa7e8','#6b4a2e','<path d="M12 -20l12 -10" stroke="#3aa7e8" stroke-width="6" stroke-linecap="round"/><circle cx="25" cy="-31" r="3.6" fill="#f3c9a4"/>','#f3c9a4','#3d5afe')+PER(86,102,1.7,'#9aa1b5','#5a5a5a','<path d="M-11 -20l-12 6" stroke="#9aa1b5" stroke-width="6" stroke-linecap="round"/>','#d8b89a','#5a6585')+'<circle cx="62" cy="68" r="6" fill="#ff5a7a"/><path d="M56 68l-5-3v6zM68 68l5-3v6z" fill="#ff5a7a"/><path d="M22 18l12 12M34 18L22 30" stroke="#e63b2e" stroke-width="5" stroke-linecap="round"/>'),
+ footprint:SV('#f1e4d0','<path d="M60 16q22 0 22 30 0 16-6 28-4 10-2 22 1 14-14 16-15-2-14-16 2-12-2-22-6-12-6-28 0-30 22-30z" fill="#8a5a34"/>'+STAR(60,36,6,'#c4a06a')+STAR(60,58,6,'#c4a06a')+STAR(60,90,6,'#c4a06a')),
+ magnifier:SV('#fff0d6','<circle cx="52" cy="52" r="26" fill="#bfe6ff" stroke="#24304d" stroke-width="8"/><path d="M72 72l26 26" stroke="#24304d" stroke-width="12" stroke-linecap="round"/>'+`<g transform="translate(52 66) scale(0.8)">${KIDG('#e63b2e','#ffc83d')}</g>`),
+ maze:SV('#e1f7ea','<rect x="18" y="18" width="84" height="84" rx="6" fill="#8d93a8"/><path d="M18 40h44M40 62h62M18 84h40M84 18v22M62 62v40" stroke="#3cc47c" stroke-width="10" stroke-linecap="round"/>'+STAR(91,92,7)+'<rect x="22" y="24" width="14" height="10" rx="2" fill="#fff"/><rect x="25" y="21" width="8" height="3" fill="#e63b2e"/>'),
+ uniform:SV('#e4ecff','<path d="M30 40q30-14 60 0l6 60H24z" fill="#7fb3e8"/><path d="M30 42l-16 34 12 6 12-26zM90 42l16 34-12 6-12-26z" fill="#7fb3e8"/><path d="M50 36l10 12 10-12" fill="none" stroke="#1d2d5a" stroke-width="4"/><rect x="30" y="40" width="16" height="6" rx="2" fill="#1d2d5a"/><rect x="74" y="40" width="16" height="6" rx="2" fill="#1d2d5a"/>'+STAR(76,64,7)),
+ trafficlight:SV('#e1f7ea','<rect x="42" y="12" width="36" height="84" rx="10" fill="#24304d"/><circle cx="60" cy="30" r="10" fill="#e63b2e"/><circle cx="60" cy="54" r="10" fill="#ffc83d"/><circle cx="60" cy="78" r="10" fill="#3cc47c"/><rect x="56" y="96" width="8" height="16" fill="#5a6585"/>'),
+ star:SV('#fff0d6',STAR(60,62,40)),
+ shield:SV('#e4ecff','<path d="M60 14l38 14v28c0 26-18 42-38 50-20-8-38-24-38-50V28z" fill="#1f57c3"/><path d="M42 60l12 12 24-26" stroke="#fff" stroke-width="9" fill="none" stroke-linecap="round" stroke-linejoin="round"/>'),
+ palette:SV('#e4ecff','<path d="M60 18c26 0 46 16 46 38 0 16-14 18-24 16-8-2-12 6-6 12 8 8-2 18-16 18-26 0-46-20-46-42s20-42 46-42z" fill="#fff" stroke="#c9ccd6" stroke-width="3"/><circle cx="38" cy="50" r="8" fill="#e63b2e"/><circle cx="58" cy="36" r="8" fill="#ffc83d"/><circle cx="80" cy="44" r="8" fill="#3aa7e8"/><circle cx="34" cy="74" r="8" fill="#3cc47c"/>'),
+ /* missions */
+ bikestolen:SV('#dff1ff','<rect x="8" y="96" width="104" height="16" fill="#7bc86c"/><g fill="none" stroke="#e63b2e" stroke-width="4"><circle cx="38" cy="86" r="13"/><circle cx="82" cy="86" r="13"/><path d="M38 86l14-22h22l8 22M52 64l10 22h20"/></g><path d="M50 60h8M72 58l4 6" stroke="#24304d" stroke-width="4" stroke-linecap="round"/>'+`<g transform="translate(62 66) scale(0.95)">${THIEFG}</g>`),
+ lostkid:SV('#fff0d6','<rect x="8" y="96" width="104" height="16" fill="#d8dae3"/><rect x="12" y="24" width="30" height="40" fill="#ffb3c7"/><rect x="80" y="24" width="30" height="40" fill="#bfe6ff"/>'+`<g transform="translate(60 98) scale(1.3)">${KIDG('#e63b2e','#ffc83d')}</g>`+'<path d="M53 56v6M67 56v6" stroke="#3aa7e8" stroke-width="2.5" stroke-linecap="round"/>'),
+ candyshop:SV('#ffe3df','<rect x="16" y="40" width="88" height="62" fill="#fff3c4"/><path d="M12 40h96l-6-16H18z" fill="#ff5a7a"/><path d="M18 24h12v16H18zM42 24h12v16H42zM66 24h12v16H66zM90 24h12v16H90z" fill="#fff"/><rect x="26" y="54" width="30" height="34" rx="8" fill="#bfe6ff" opacity=".8"/><circle cx="34" cy="76" r="5" fill="#e63b2e"/><circle cx="46" cy="70" r="5" fill="#3cc47c"/><circle cx="40" cy="82" r="5" fill="#ffc83d"/>'+`<g transform="translate(80 100) scale(0.9)">${THIEFG}</g>`),
+ trafficjam:SV('#e1f7ea','<rect x="8" y="64" width="104" height="38" fill="#8d93a8"/><rect x="84" y="12" width="20" height="46" rx="5" fill="#24304d"/><circle cx="94" cy="22" r="5" fill="#5a5a5a"/><circle cx="94" cy="35" r="5" fill="#5a5a5a"/><circle cx="94" cy="48" r="5" fill="#5a5a5a"/><path d="M90 20l8 8M98 20l-8 8" stroke="#ffc83d" stroke-width="3"/><path d="M14 70h26v14H14zM46 70h26v14H46z" fill="#3aa7e8"/><path d="M14 88h22v12H14z" fill="#ffc83d"/>'),
+ puppylost:SV('#e1f7ea','<rect x="8" y="96" width="104" height="16" fill="#7bc86c"/>'+PER(34,100,1.5,'#a46bd6','#d8dae3','','#f3c9a4','#5a6585')+'<g transform="translate(58 46) scale(0.5)"><ellipse cx="62" cy="86" rx="26" ry="17" fill="#f0c890"/><circle cx="54" cy="56" r="20" fill="#f0c890"/><ellipse cx="36" cy="56" rx="7" ry="14" fill="#a0672e"/><ellipse cx="72" cy="56" rx="7" ry="14" fill="#a0672e"/><circle cx="47" cy="52" r="2.6" fill="#24304d"/><circle cx="61" cy="52" r="2.6" fill="#24304d"/></g><g fill="#a0672e" opacity=".55"><circle cx="70" cy="100" r="3"/><circle cx="80" cy="94" r="3"/><circle cx="90" cy="100" r="3"/><circle cx="100" cy="94" r="3"/></g><text x="96" y="40" font-size="22" font-weight="800" fill="#1f57c3" font-family="Arial">?</text>'),
+ takecandy:SV('#f1f1f6',PER(40,102,1.25,'#3aa7e8','#6b4a2e','<path d="M12 -20l14 -4" stroke="#3aa7e8" stroke-width="6" stroke-linecap="round"/>','#f3c9a4','#3d5afe')+PER(86,102,1.7,'#9aa1b5','#5a5a5a','<path d="M-11 -20l-12 6" stroke="#9aa1b5" stroke-width="6" stroke-linecap="round"/>','#d8b89a','#5a6585')+'<circle cx="64" cy="68" r="6" fill="#ff5a7a"/><path d="M58 68l-5-3v6zM70 68l5-3v6z" fill="#ff5a7a"/>'),
+ museum:SV('#f3e8ff','<path d="M14 40l46-22 46 22z" fill="#c9ccd6"/><rect x="18" y="40" width="84" height="8" fill="#b0b4c4"/><g fill="#e4e6ef"><rect x="24" y="50" width="10" height="44"/><rect x="44" y="50" width="10" height="44"/><rect x="66" y="50" width="10" height="44"/><rect x="86" y="50" width="10" height="44"/></g><rect x="14" y="94" width="92" height="8" fill="#b0b4c4"/><path d="M60 58l8 8-8 12-8-12z" fill="#3aa7e8" stroke="#fff" stroke-width="2"/>')
+};
+const IC={home:'<svg viewBox="0 0 24 24"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z" fill="currentColor"/></svg>',
+ safe:'<svg viewBox="0 0 24 24"><path d="M12 2l8 3v6c0 5-3.5 9-8 11-4.5-2-8-6-8-11V5z" fill="currentColor"/></svg>',
+ color:'<svg viewBox="0 0 24 24"><path d="M12 3c5 0 9 3.2 9 7.4 0 3-2.6 3.6-4.5 3.1-1.6-.4-2.3 1.2-1.2 2.3 1.6 1.6-.4 3.6-3.3 3.6C6.8 19.4 3 15.6 3 11.2S7 3 12 3z" fill="currentColor"/></svg>',
+ stick:'<svg viewBox="0 0 24 24"><path d="M12 2.5l2.8 5.8 6.4.9-4.6 4.4 1.1 6.3L12 16.9l-5.7 3 1.1-6.3L2.8 9.2l6.4-.9z" fill="currentColor"/></svg>',
+ sndOn:'<svg viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9z" fill="currentColor"/><path d="M16 8a5 5 0 0 1 0 8M18.5 5.5a8.5 8.5 0 0 1 0 13" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round"/></svg>',
+ sndOff:'<svg viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9z" fill="currentColor"/><path d="M17 9l5 6M22 9l-5 6" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>',
+ speaker:'<svg viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9z" fill="currentColor"/><path d="M16 8a5 5 0 0 1 0 8" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round"/></svg>',
+ play:'<svg viewBox="0 0 24 24"><path d="M7 4l13 8-13 8z" fill="currentColor"/></svg>',
+ bell:'<svg viewBox="0 0 64 64"><rect x="12" y="40" width="40" height="12" rx="4" fill="#fff"/><path d="M18 40V28a14 14 0 0 1 28 0v12z" fill="#e63b2e"/><path d="M32 40V14a14 14 0 0 1 14 14v12z" fill="#3aa7e8"/><path d="M4 18l7 4M60 18l-7 4M32 2v6" stroke="#ffc83d" stroke-width="4" stroke-linecap="round"/></svg>'};
+
+/* ---------- stars, ranks, stickers ---------- */
+const RANKS=[{min:0,zh:'见习警察',en:'Police Cadet'},{min:10,zh:'小小警察',en:'Little Officer'},{min:30,zh:'警察英雄',en:'Police Hero'},{min:60,zh:'警长',en:'Sergeant'},{min:100,zh:'警察局长',en:'Police Chief'}];
+const rank=()=>RANKS.filter(r=>S.stars>=r.min).pop();
+const STK=[
+ {id:'bike',art:'bikestolen',zh:'找回自行车',en:'Bike rescue'},{id:'lost',art:'lostkid',zh:'帮小朋友找妈妈',en:'Lost child'},{id:'candy',art:'candyshop',zh:'糖果店',en:'Sweet shop'},
+ {id:'light',art:'trafficjam',zh:'红绿灯坏了',en:'Broken lights'},{id:'puppy',art:'puppylost',zh:'找小狗',en:'Lost puppy'},{id:'museum',art:'museum',zh:'博物馆宝石',en:'Museum jewel'},
+ {id:'dress',art:'uniform',zh:'穿好制服',en:'Uniform on'},{id:'maze',art:'maze',zh:'迷宫高手',en:'Maze driver'},{id:'find',art:'magnifier',zh:'找人高手',en:'Super finder'},
+ {id:'prints',art:'footprint',zh:'脚印侦探',en:'Footprint detective'},{id:'cross',art:'crossing',zh:'交通警察',en:'Traffic officer'},{id:'quiz',art:'star',zh:'警察问答',en:'Police quiz'},
+ {id:'safe',art:'shield',zh:'安全小卫士',en:'Safety star'},{id:'color',art:'palette',zh:'小画家',en:'Little artist'},{id:'dog',art:'policedog',zh:'警犬旺旺',en:'Rex the police dog'}];
+function addStars(n){const before=rank();S.stars+=n;save();drawTop();const after=rank();if(after!==before)setTimeout(()=>{SFX.win();confetti();modal({art:ff(true,'grin'),title:L('升级啦！','Level up!'),zh:'{n}现在是：'+after.zh+'！',en:'{n} is now a '+after.en+'!'})},900)}
+function sticker(id){if(S.stk[id])return false;S.stk[id]=1;save();return true}
+
+/* ---------- modal, toast, confetti ---------- */
+const MQ=[];let MO=null;
+function modal(o){if(MO){MQ.push(o);return}MO=o;$('#mArt').innerHTML=o.art||'';$('#mTitle').innerHTML=o.title||'';$('#mText').innerHTML=(o.zh||o.en)?tx(o.zh||'',o.en||''):'';
+ const bs=o.btns||[{zh:'好的',en:'OK'}];$('#mBtns').innerHTML=bs.map((b,i)=>`<button class="btn ${i===0?'big':''}" data-m="${i}">${i===0?IC.play:''}${tx(b.zh,b.en)}</button>`).join('');
+ $('#modal').hidden=false;if(o.speak!==false&&(o.zh||o.en))say(o.zh,o.en,o.queue)}
+$('#mBtns').addEventListener('click',e=>{const b=e.target.closest('[data-m]');if(!b||!MO)return;SFX.tap();const o=MO,fn=(o.btns||[{}])[+b.dataset.m].fn;MO=null;$('#modal').hidden=true;if(fn)fn();if(MQ.length&&!MO)modal(MQ.shift())});
+let tt=0;function toast(m){const t=$('#toast');t.textContent=m;t.hidden=false;clearTimeout(tt);tt=setTimeout(()=>t.hidden=true,2600)}
+function confetti(){const cs=['#e63b2e','#ffc83d','#3aa7e8','#3cc47c','#ff8a3d'];for(let i=0;i<60;i++){const d=document.createElement('i');d.className='conf';d.style.left=Math.random()*100+'vw';d.style.background=cs[i%5];d.style.animationDuration=(1.6+Math.random()*1.6)+'s';d.style.animationDelay=Math.random()*0.4+'s';document.body.appendChild(d);setTimeout(()=>d.remove(),3800)}}
+
+/* ---------- header / nav ---------- */
+function drawTop(){$('#h1').innerHTML=esc(L('{n} 小小警察','Officer {n}'));$('#brandFF').innerHTML=ff(true);const r=rank();$('#stars').innerHTML=`★ ${S.stars}<small>${esc(L(r.zh,r.en))}</small>`;
+ $$('#langSeg button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.l===S.lang)));$('#snd').innerHTML=S.sound?IC.sndOn:IC.sndOff;
+ const N={home:['警察局','Station'],safe:['安全知识','Safety'],color:['涂颜色','Coloring'],stick:['贴纸','Stickers']};$$('#nav button').forEach(b=>{const n=N[b.dataset.go];b.innerHTML=IC[b.dataset.go]+`<span>${tx(n[0],n[1])}</span>`;b.setAttribute('aria-current',String(b.dataset.go===scr))})}
+let scr='home';
+function show(n){scr=n;$$('.screen').forEach(s=>s.hidden=s.id!=='s-'+n);({home:renderHome,safe:renderSafe,color:renderColor,stick:renderStick})[n]();drawTop()}
+$('#nav').addEventListener('click',e=>{const b=e.target.closest('[data-go]');if(!b)return;SFX.tap();show(b.dataset.go)});
+$('#langSeg').addEventListener('click',e=>{const b=e.target.closest('[data-l]');if(!b)return;S.lang=b.dataset.l;save();SFX.tap();show(scr);if(S.lang==='zh')say('好的，现在说中文。');else if(S.lang==='en')say('','OK, English now.');else say('好的，中文和英文一起说。','Chinese and English together.')});
+$('#snd').addEventListener('click',()=>{S.sound=!S.sound;save();if(!S.sound){vstop();siren(false);water(false)}drawTop();if(S.sound)SFX.ding()});
+
+/* ---------- home: the police station ---------- */
+const CARSIDE=`<path d="M6 74V52l24-26h96l32 26h34q6 0 6 6v16z" fill="#fff" stroke="#c9ccd6" stroke-width="2"/><rect x="6" y="56" width="190" height="12" fill="#1f57c3"/><path d="M38 32h40v20H22zM86 32h36l26 20H86z" fill="#bfe6ff"/><rect x="70" y="24" width="50" height="4" fill="#555"/><rect class="lt1" x="74" y="15" width="20" height="10" rx="3" fill="#e63b2e"/><rect class="lt2" x="96" y="15" width="20" height="10" rx="3" fill="#3aa7e8"/><circle cx="48" cy="78" r="15" fill="#262a38"/><circle cx="48" cy="78" r="6" fill="#ccd"/><circle cx="156" cy="78" r="15" fill="#262a38"/><circle cx="156" cy="78" r="6" fill="#ccd"/><rect x="186" y="58" width="10" height="6" rx="2" fill="#ffe066"/>`;
+let TL=0;
+function stationSvg(){const tl=['#e63b2e','#ffc83d','#3cc47c'];return`<svg viewBox="0 0 800 430" preserveAspectRatio="xMidYMax meet"><defs><linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#9fdcff"/><stop offset="1" stop-color="#e3f5ff"/></linearGradient></defs>
+<rect width="800" height="430" fill="url(#sky)"/><circle cx="700" cy="70" r="36" fill="#ffd34d"/><g fill="#fff"><ellipse cx="120" cy="70" rx="46" ry="18"/><ellipse cx="160" cy="58" rx="30" ry="20"/><ellipse cx="560" cy="50" rx="40" ry="15"/></g>
+<rect y="360" width="800" height="70" fill="#8d93a8"/><rect y="352" width="800" height="12" fill="#c9ccd6"/><path d="M0 398h800" stroke="#fff" stroke-width="5" stroke-dasharray="40 30"/>
+<rect x="150" y="96" width="500" height="256" fill="#e8eef9"/><rect x="138" y="80" width="524" height="22" fill="#1d2d5a"/>${CHK(150,102,500,12,40)}
+<rect x="268" y="122" width="264" height="44" rx="10" fill="#1f57c3"/><text x="400" y="154" text-anchor="middle" font-size="27" font-weight="800" fill="#fff" font-family="Baloo 2,ZCOOL KuaiLe,sans-serif">警察局 POLICE</text>
+<g class="hot" id="hLamp"><rect x="196" y="120" width="18" height="34" rx="6" fill="#3aa7e8"/><rect x="200" y="154" width="10" height="8" fill="#1d2d5a"/></g>
+<g class="hot" id="hCar"><path d="M180 352V206q0-22 22-22h196q22 0 22 22v146z" fill="#3a3f52"/><g transform="translate(196 264) scale(1.02)">${CARSIDE}</g></g>
+<rect x="440" y="186" width="182" height="166" rx="8" fill="#cfdcf3"/><rect x="456" y="206" width="70" height="56" fill="#bfe6ff"/><rect x="536" y="206" width="70" height="56" fill="#bfe6ff"/><rect x="506" y="276" width="50" height="76" fill="#1d2d5a"/>
+<g class="hot" id="hDog" transform="translate(660 300)"><ellipse cx="22" cy="40" rx="28" ry="16" fill="#a0672e"/><rect x="2" y="30" width="40" height="16" rx="5" fill="#1f57c3"/><circle cx="8" cy="12" r="16" fill="#a0672e"/><path d="M-4 6l3-20 9 13zM14 2l4-18 4 18z" fill="#5a3a1a"/><ellipse cx="-6" cy="18" rx="10" ry="7" fill="#c8945e"/><circle cx="-13" cy="16" r="3.5" fill="#24304d"/><circle cx="4" cy="8" r="2.4" fill="#24304d"/><circle cx="14" cy="8" r="2.4" fill="#24304d"/><path d="M48 34q12-4 10-18" stroke="#a0672e" stroke-width="6" fill="none" stroke-linecap="round"/></g>
+<g class="hot" id="hLight" transform="translate(742 220)"><rect x="-4" y="60" width="8" height="74" fill="#5a6585"/><rect x="-16" y="0" width="32" height="70" rx="8" fill="#24304d"/>${[0,1,2].map(i=>`<circle cx="0" cy="${14+i*21}" r="8" fill="${TL===i?tl[i]:'#4a4f60'}"/>`).join('')}</g>
+${ff(true,'grin','class="hot" id="hFF" x="458" y="196" width="112" height="158"')}
+</svg>`}
+const TILES=[['maze','maze','开警车走迷宫','Police car maze'],['find','magnifier','找走丢的小朋友','Find the lost child'],['prints','footprint','脚印侦探','Footprint detective'],['cross','crossing','指挥交通','Traffic officer'],['dress','uniform','穿警察制服','Put on the uniform'],['quiz','star','警察问答','Police quiz'],['color','palette','涂颜色','Coloring']];
+function renderHome(){$('#s-home').innerHTML=`<div class="wrap"><div class="scene">${stationSvg()}</div>
+ <button class="alarm" id="alarmBtn">${IC.bell}<span>${tx('出警！有人需要帮忙！','Police! Someone needs help!')}</span></button>
+ <div class="tiles">${TILES.map(([k,a,z,e])=>`<button class="tile ${S.stk[k]?'done':''}" data-t="${k}"><span class="ic">${ART[a]}</span>${tx(z,e)}</button>`).join('')}</div></div>`}
+$('#s-home').addEventListener('click',e=>{const t=e.target;ac();
+ if(t.closest('#alarmBtn')){if(window.GAMES)GAMES.mission();return}
+ const tile=t.closest('[data-t]');if(tile){SFX.tap();const k=tile.dataset.t;if(k==='quiz')KB.run(5);else if(k==='color')show('color');else if(window.GAMES)GAMES.free(k);return}
+ if(t.closest('#hCar')){siren(true);setTimeout(()=>siren(false),1800);say('这是我的警车！呜哇，呜哇！','This is my police car! Nee-naw, nee-naw!');return}
+ if(t.closest('#hLamp')){SFX.radio();say('这是警察局。有困难，可以找警察。','This is the police station. Police officers help people.');return}
+ if(t.closest('#hDog')){SFX.bark();say('汪汪！我是警犬旺旺！我的鼻子很灵！','Woof! I am Rex the police dog! I have a great nose!');if(sticker('dog')){addStars(1);toast(L('得到贴纸：警犬旺旺','New sticker: Rex the police dog'))}return}
+ if(t.closest('#hLight')){TL=(TL+1)%3;SFX.tap();renderHome();say(...[['红灯停！','Red means stop!'],['黄灯，等一等！','Yellow means wait!'],['绿灯行！','Green means go!']][TL]);return}
+ if(t.closest('#hFF')){SFX.ding();say('你好！我是{n}警官！','Hi! I am Officer {n}!');return}});
+
+/* ---------- safety tips ---------- */
+const SAFE=[
+ ['officerwave','警察是来帮助我们的，不要害怕警察。','Police officers are here to help us. Don’t be afraid of them.'],
+ ['helpkid','走丢了，就站在原地，找警察或者店里的叔叔阿姨帮忙。','If you get lost, stay where you are and ask a police officer or a shop worker for help.'],
+ ['askfirst','别人的东西不能随便拿，要先问一问。','Don’t take things that aren’t yours. Ask first.'],
+ ['stranger','不跟陌生人走，不吃陌生人给的东西。','Never go with a stranger or take food from them.'],
+ ['zebra','过马路要牵着大人的手，走斑马线。','Hold a grown-up’s hand and cross at the crossing.'],
+ ['trafficlight','红灯停，绿灯行，黄灯等一等。','Red means stop, green means go, yellow means wait.'],
+ ['seatbelt','坐车一定要系好安全带。','Always wear your seatbelt in the car.'],
+ ['phonemum','记住爸爸妈妈的名字和电话。','Learn your mum and dad’s names and phone number.'],
+ ['phone000','遇到危险，请大人打三个零找警察。','In an emergency, a grown-up calls triple zero for the police.']];
+function renderSafe(){$('#s-safe').innerHTML=`<div class="wrap"><h2 class="sec">${tx('安全小知识','Safety tips')}</h2><p style="margin:0 0 12px;font-weight:700;color:var(--mute)">${tx('点一张卡片，听一听。','Tap a card to listen.')}</p>
+ <div class="cards">${SAFE.map(([a,z,e],i)=>`<button class="card ${S.heard[i]?'heard':''}" data-s="${i}"><span class="ic">${ART[a]}</span>${tx(z,e)}</button>`).join('')}</div></div>`}
+$('#s-safe').addEventListener('click',e=>{const c=e.target.closest('[data-s]');if(!c)return;const i=+c.dataset.s,[,z,en]=SAFE[i];SFX.tap();say(z,en);c.classList.remove('say');void c.offsetWidth;c.classList.add('say','heard');S.heard[i]=1;save();
+ if(SAFE.every((_,k)=>S.heard[k])&&sticker('safe')){addStars(2);cue(()=>{confetti();modal({art:ART.shield,title:L('安全小卫士！','Safety star!'),zh:'{n}听完了所有安全知识，得到一张贴纸！',en:'{n} heard every safety tip and won a sticker!'})})}});
+
+/* ---------- coloring ---------- */
+const FZ=(d,extra='')=>`<path class="fz" d="${d}" fill="#fff" ${extra}/>`;
+const PAGES={
+ car:`<svg viewBox="0 0 420 220"><path d="M10 206h400" stroke="#24304d" stroke-width="4"/>${FZ('M16 160V112l50-56h200l66 56h66q12 0 12 12v36z')}${FZ('M16 120h394v26H16z')}${FZ('M82 68h82v42H48z')}${FZ('M180 68h76l54 42H180z')}${FZ('M150 34h40v20h-40z')}${FZ('M196 34h40v20h-40z')}<circle class="fz" cx="100" cy="170" r="32" fill="#fff"/><circle class="fz" cx="326" cy="170" r="32" fill="#fff"/><circle class="fz" cx="100" cy="170" r="12" fill="#fff"/><circle class="fz" cx="326" cy="170" r="12" fill="#fff"/></svg>`,
+ cap:`<svg viewBox="0 0 400 300">${FZ('M70 190q0-150 130-150t130 150z')}${[0,1,2,3,4,5,6,7].map(i=>FZ(`M${70+i*32.5} 150h32.5v38h-32.5z`)).join('')}${FZ('M40 192h320q10 40-40 52H80q-50-12-40-52z')}${FZ('M200 60l14 22h24l-12 20 8 24-34-12-34 12 8-24-12-20h24z')}</svg>`,
+ light:`<svg viewBox="0 0 300 330">${FZ('M100 20h100v230H100z')}<circle class="fz" cx="150" cy="65" r="30" fill="#fff"/><circle class="fz" cx="150" cy="135" r="30" fill="#fff"/><circle class="fz" cx="150" cy="205" r="30" fill="#fff"/>${FZ('M140 250h20v70h-20z')}${FZ('M70 50l30 12v30l-30-12zM230 50l-30 12v30l30-12z')}</svg>`,
+ dog:`<svg viewBox="0 0 360 320">${FZ('M90 300q-20-90 40-130h100q60 40 40 130z')}<circle class="fz" cx="180" cy="120" r="70" fill="#fff"/>${FZ('M118 70l-8-60 50 46zM242 70l8-60-50 46z')}<circle class="fz" cx="150" cy="108" r="12" fill="#fff"/><circle class="fz" cx="210" cy="108" r="12" fill="#fff"/>${FZ('M166 146q14-12 28 0-14 14-28 0z')}${FZ('M110 200h140v50H110z')}${FZ('M272 280q50-10 60-60-26 10-50 40z')}</svg>`,
+ station:`<svg viewBox="0 0 420 300">${FZ('M40 80h340v200H40z')}${FZ('M24 60h372v28H24z')}${FZ('M120 100h180v40H120z')}${FZ('M170 190h80v90h-80z')}${FZ('M60 160h80v60H60z')}${FZ('M280 160h80v60h-80z')}${FZ('M198 20h24v40h-24z')}</svg>`};
+const PAL=['#e63b2e','#ff8a3d','#ffc83d','#3cc47c','#3aa7e8','#2850c8','#a46bd6','#ff9ac0','#8a5a34','#24304d','#9aa1b5','#ffffff'];
+let CP='car',CC='#e63b2e',CN=0;
+function renderColor(){$('#s-color').innerHTML=`<div class="wrap"><h2 class="sec">${tx('涂颜色','Coloring')}</h2><div class="cpick">${Object.keys(PAGES).map(k=>`<button data-p="${k}" aria-pressed="${k===CP}">${PAGES[k]}</button>`).join('')}</div>
+ <div class="cbox"><div class="cpage" id="cpage">${PAGES[CP]}</div><div class="pal">${PAL.map(c=>`<button data-c="${c}" style="background:${c}" aria-pressed="${c===CC}" aria-label="color"></button>`).join('')}</div></div></div>`;
+ const pg=S.cols&&S.cols[CP];if(pg)$$('#cpage .fz').forEach((p,i)=>{if(pg[i])p.setAttribute('fill',pg[i])})}
+$('#s-color').addEventListener('click',e=>{const p=e.target.closest('[data-p]'),c=e.target.closest('[data-c]'),z=e.target.closest('.fz');
+ if(p){CP=p.dataset.p;SFX.tap();renderColor();say(...{car:['警车','Police car'],cap:['警帽','Police cap'],light:['红绿灯','Traffic lights'],dog:['警犬旺旺','Rex the police dog'],station:['警察局','Police station']}[CP]);return}
+ if(c){CC=c.dataset.c;$$('.pal button').forEach(b=>b.setAttribute('aria-pressed',String(b===c)));tone(500+PAL.indexOf(CC)*60,0.08,'triangle');return}
+ if(z&&z.getAttribute('fill')!=='none'){z.setAttribute('fill',CC);tone(880,0.06,'sine',0,0.08);S.cols=S.cols||{};S.cols[CP]=$$('#cpage .fz').map(x=>x.getAttribute('fill'));save();
+  if(++CN===12&&sticker('color')){addStars(2);confetti();toast(L('得到贴纸：小画家！','New sticker: Little artist!'));say('好漂亮！得到一张贴纸！','Beautiful! You won a sticker!')}}});
+
+/* ---------- stickers + grown-ups ---------- */
+function renderStick(){const r=rank(),nx=RANKS.find(x=>x.min>S.stars),pct=nx?Math.round((S.stars-r.min)/(nx.min-r.min)*100):100,n=STK.filter(s=>S.stk[s.id]).length;
+ $('#s-stick').innerHTML=`<div class="wrap"><div class="rank">${ff(true,'grin')}<div style="flex:1"><b>${esc(L(r.zh,r.en))}</b>${tx(`★ ${S.stars} 颗星 · 贴纸 ${n}/${STK.length}`,`★ ${S.stars} stars · stickers ${n}/${STK.length}`)}<div class="bar"><i style="width:${pct}%"></i></div></div></div>
+ <div class="stk">${STK.map(s=>`<button class="st ${S.stk[s.id]?'':'off'}" data-k="${s.id}"><span class="ic">${ART[s.art]}</span>${tx(s.zh,s.en)}</button>`).join('')}</div>
+ <details class="parent"><summary>${tx('家长区','Grown-ups')}</summary>
+ <label for="pName">${L('名字','Name')}</label><div class="prow"><select id="pName"><option ${S.name==='Felix'?'selected':''}>Felix</option></select></div>
+ <label for="vNat">${L('声音','Voice')}</label><div class="prow"><select id="vNat"><option value="1" ${S.vnat!==false?'selected':''}>${L('自然人声（推荐）','Natural voice (recommended)')}</option><option value="0" ${S.vnat===false?'selected':''}>${L('iPad 自带声音','iPad built-in voice')}</option></select><button class="btn" data-v="chk">${L('声音检查','Sound check')}</button></div><p id="sndInfo" style="font-size:15px;opacity:.8"></p>
+ <label for="pGate">${L('游戏失败后要先答对一道题','Answer a question after a game over')}</label><div class="prow"><select id="pGate"><option value="1" ${S.gate?'selected':''}>${L('打开','On')}</option><option value="0" ${S.gate?'':'selected'}>${L('关闭','Off')}</option></select></div>
+ <p style="font-size:15px;color:var(--mute)">${tx('安全知识里用的是澳大利亚的紧急电话三个零（000）。','The safety tips use Australia’s emergency number, triple zero (000).')}</p>
+ <div class="prow"><button class="btn" data-v="reset">${L('清空进度','Reset progress')}</button></div></details></div>`}
+$('#s-stick').addEventListener('click',e=>{const s=e.target.closest('[data-k]'),v=e.target.closest('[data-v]');
+ if(s){const k=STK.find(x=>x.id===s.dataset.k);SFX.tap();if(S.stk[k.id])say(k.zh+'贴纸！',k.en+' sticker!');else say('这张贴纸还没得到，快去出警吧！','You haven’t won this sticker yet. Let’s answer a call!');return}
+ if(!v)return;
+ if(v.dataset.v==='chk'){const a=ac();SFX.win();VX.last='';VX.err='';say('你好！我是{n}警官！','Hi! I am Officer {n}!');$('#sndInfo').textContent='…';setTimeout(()=>{const o=$('#sndInfo');if(!o)return;o.textContent=`${L('音频','Audio')}: ${a?a.state:'none'} · ${L('录音','Clips')}: ${window.VOX?Object.keys(VOX.k).length:0} · ${VX.last==='clip'?L('自然人声 ✓','natural voice ✓'):VX.last==='device'?L('iPad 自带声音','iPad voice'):'—'}${VX.err?' · '+VX.err:''} · 12-19a`},2500);return}
+ if(v.dataset.v==='reset'){modal({title:L('清空所有进度？','Reset all progress?'),btns:[{zh:'不要',en:'No'},{zh:'清空',en:'Reset',fn:()=>{S.stars=0;S.stk={};S.heard={};S.cols={};S.kb={seen:[],ok:0};S.mi=0;save();show('stick')}}]})}});
+$('#s-stick').addEventListener('change',e=>{const t=e.target;if(t.id==='vNat'){S.vnat=t.value==='1';save();vstop();say('你好！我是{n}警官！','Hi! I am Officer {n}!')}if(t.id==='pGate'){S.gate=t.value==='1';save()}});
+
+/* ---------- fire safety quiz: spoken, picture answers, wrong picks fade ---------- */
+const QS=[
+ {zh:'哪个是警车？',en:'Which one is the police car?',o:['policecar','firetruck','ambulance'],a:'policecar',w:['警车上有红色和蓝色的警灯。','A police car has red and blue lights.']},
+ {zh:'哪个是警察？',en:'Which one is the police officer?',o:['officer','chef','builder'],a:'officer',w:['警察穿着制服，戴着警帽。','Police officers wear a uniform and a cap.']},
+ {zh:'走丢了，可以找谁帮忙？',en:'If you get lost, who can help you?',o:['officer','bird','cat'],a:'officer',w:['找警察帮忙，警察会帮你找到爸爸妈妈。','Ask a police officer. They will help you find your mum and dad.']},
+ {zh:'红灯亮了，要怎么做？',en:'The light is red. What do we do?',o:['stopkid','runkid'],a:'stopkid',w:['红灯停，站在路边等一等。','Red means stop. Wait at the side of the road.']},
+ {zh:'哪个灯亮了，才可以过马路？',en:'Which light means we can cross?',o:['walkgreen','walkred'],a:'walkgreen',w:['绿色的小人亮了，才可以过马路。','Cross when the little green person lights up.']},
+ {zh:'坐车的时候要系什么？',en:'What do we wear in the car?',o:['seatbelt','balloon','crown'],a:'seatbelt',w:['系好安全带，坐车更安全。','A seatbelt keeps us safe in the car.']},
+ {zh:'想玩别人的玩具，要怎么做？',en:'You want to play with a friend’s toy. What do you do?',o:['askfirst','grab'],a:'askfirst',w:['先问一问：我可以玩吗？','Ask first: may I play with it?']},
+ {zh:'拿了别人的东西，要怎么做？',en:'If you took something that isn’t yours, what do you do?',o:['giveback','hide'],a:'giveback',w:['还回去，说对不起。','Give it back and say sorry.']},
+ {zh:'警察用什么和警察局说话？',en:'What do police officers use to talk to the station?',o:['radio','banana','drum'],a:'radio',w:['警察用对讲机说话。','Police officers talk on a radio.']},
+ {zh:'哪个是警察的帽子？',en:'Which one is the police cap?',o:['policecap','crown','chefhat'],a:'policecap',w:['警帽上有蓝白格子。','The police cap has blue and white checks.']},
+ {zh:'过马路要走哪里？',en:'Where do we cross the road?',o:['zebra','roadcar'],a:'zebra',w:['走斑马线，牵着大人的手。','At the crossing, holding a grown-up’s hand.']},
+ {zh:'哪个是警犬？',en:'Which one is the police dog?',o:['policedog','cat','rabbit'],a:'policedog',w:['警犬的鼻子很灵，能帮警察找东西。','Police dogs have great noses and help find things.']},
+ {zh:'遇到危险，请大人打哪个电话？',en:'In an emergency, which number does a grown-up call?',o:['phone000','icecream','ball'],a:'phone000',w:['请大人打三个零。','A grown-up calls triple zero.']},
+ {zh:'骑自行车要戴什么？',en:'What do we wear to ride a bike?',o:['bikehelmet','chefhat','balloon'],a:'bikehelmet',w:['骑车要戴好头盔。','Always wear a helmet on your bike.']},
+ {zh:'哪个是警察局？',en:'Which one is the police station?',o:['station','school'],a:'station',w:['警察在警察局工作。','Police officers work at the police station.']},
+ {zh:'有陌生人给你糖，要怎么做？',en:'A stranger offers you candy. What do you do?',o:['stranger','takecandy'],a:'stranger',w:['说不要，马上去找爸爸妈妈。','Say no and go straight to your mum or dad.']}
+];
+const QN={policecar:['警车','Police car'],firetruck:['消防车','Fire truck'],ambulance:['救护车','Ambulance'],officer:['警察','Police officer'],chef:['厨师','Chef'],builder:['建筑工人','Builder'],bird:['小鸟','Bird'],cat:['小猫','Cat'],stopkid:['停下来等一等','Stop and wait'],runkid:['跑过去','Run across'],walkgreen:['绿色小人','Green person'],walkred:['红色小人','Red person'],seatbelt:['安全带','Seatbelt'],balloon:['气球','Balloon'],crown:['皇冠','Crown'],askfirst:['先问一问','Ask first'],grab:['直接抢过来','Grab it'],giveback:['还回去，说对不起','Give it back'],hide:['藏起来','Hide it'],radio:['对讲机','Radio'],banana:['香蕉','Banana'],drum:['鼓','Drum'],policecap:['警帽','Police cap'],chefhat:['厨师帽','Chef hat'],zebra:['斑马线','Crossing'],roadcar:['马路中间','Middle of the road'],policedog:['警犬','Police dog'],rabbit:['小兔子','Rabbit'],phone000:['三个零','Triple zero'],icecream:['冰淇淋','Ice cream'],ball:['皮球','Ball'],bikehelmet:['头盔','Helmet'],station:['警察局','Police station'],school:['学校','School'],stranger:['说不要','Say no'],takecandy:['拿着糖跟他走','Take it and go']};
+let QC=null;const qb=$('#kbq');
+function qChoose(){const k=S.kb;let pool=QS.filter((q,i)=>!k.seen.includes(i));if(!pool.length){k.seen=[];pool=QS}const q=pick(pool);k.seen.push(QS.indexOf(q));if(k.seen.length>QS.length-4)k.seen.splice(0,k.seen.length-(QS.length-4));save();return q}
+function qHl(i){$$('#kbq .kc').forEach((b,j)=>b.classList.toggle('hl',j===i))}
+function qRead(intro){const q=QC.q;vstop();if(intro)say(intro[0],intro[1],true);if(intro&&QC.gate)say('答对一个问题，就可以继续玩！','Answer one question to keep playing!',true);say(q.zh,q.en,true);QC.order.forEach((o,i)=>{cue(()=>qHl(i));say(QN[o][0],QN[o][1],true)});cue(()=>qHl(-1))}
+function qRender(){const q=QC.q;qb.innerHTML=`<div class="kh"><div class="ka">${ff(true,QC.done?'grin':'smile')}</div><p class="kt">${tx(q.zh,q.en)}${QC.gate?`<em>${tx('答对这个问题，就可以继续玩！','Answer this to keep playing!')}</em>`:''}</p><button class="ksay" data-k="say" aria-label="say again">${IC.speaker}</button></div>
+ <div class="ko">${QC.order.map((o,i)=>`<button class="kc ${QC.gone.has(o)?'no':''} ${QC.done&&o===q.a?'ok':''}" data-k="o${i}" aria-label="${esc(QN[o].join(' '))}">${ART[o]}</button>`).join('')}</div>
+ <button class="kgo" data-k="go" aria-label="continue" ${QC.done?'':'hidden'}>${IC.play}</button>`}
+function ask(cb,intro,gate){if(QC)return;const q=qChoose();QC={q,cb,gate,order:shuffle(q.o.slice()),gone:new Set(),first:true,done:false};qb.hidden=false;qRender();setTimeout(()=>qRead(intro),250)}
+function gate(cb,intro){if(!S.gate){cb();return}ask(cb,intro||['哎呀！','Oops!'],true)}
+qb.addEventListener('click',e=>{const b=e.target.closest('[data-k]');if(!b||!QC)return;ac();const k=b.dataset.k,q=QC.q;
+ if(k==='say'){SFX.tap();qRead();return}
+ if(k==='go'){SFX.tap();vstop();const cb=QC.cb;QC=null;qb.hidden=true;qb.innerHTML='';if(cb)cb();return}
+ if(k[0]==='o'&&!QC.done){const o=QC.order[+k.slice(1)];vstop();qHl(-1);
+  if(o===q.a){QC.done=true;SFX.win();confetti();if(QC.first){S.kb.ok++;addStars(1)}save();qRender();say('答对了！','You got it!');say(q.w[0],q.w[1],true)}
+  else{QC.first=false;QC.gone.add(o);SFX.no();b.classList.add('shake');setTimeout(()=>{if(QC&&!QC.done)qRender()},420);say('不对哦，再想想！','Not that one. Think again!')}}});
+const KB={gate,ask,isOpen:()=>!!QC,run(n){let i=0;const nx=()=>{if(i++<n)ask(nx);else{SFX.win();confetti();const first=sticker('quiz');if(first)addStars(2);modal({art:ART.star,title:L('问答完成！','Quiz done!'),zh:'{n}知道好多安全知识，真棒！',en:'{n} knows so much about staying safe. Amazing!'})}};nx()}};
+window.KB=KB;
+
+/* ---------- iPad: no pinch or double-tap zoom anywhere ---------- */
+['gesturestart','gesturechange','gestureend'].forEach(t=>document.addEventListener(t,e=>e.preventDefault(),{passive:false}));
+document.addEventListener('dblclick',e=>e.preventDefault(),{passive:false});
+document.addEventListener('touchmove',e=>{if(e.touches.length>1||(e.target.closest&&e.target.closest('#play')))e.preventDefault()},{passive:false});
+document.addEventListener('touchstart',e=>{if(e.touches.length>1){e.preventDefault();return}if(e.target.closest&&e.target.closest('#pc,.pb'))e.preventDefault()},{passive:false});
+
+/* ---------- start ---------- */
+$('#introFF').innerHTML=ff(true,'grin');$('#introT').innerHTML=esc(L('{n} 小小警察','Officer {n}'));$('#introP').innerHTML=tx('小小警察，准备好了吗？','Little police officer, are you ready?');$('#goBtn').innerHTML=tx('出发！','Let’s go!');
+$('#goBtn').addEventListener('click',()=>{ac();$('#intro').hidden=true;SFX.radio();say('你好，{n}！今天你是警察。听到呼叫，我们就出发！','Hi {n}! Today you are a police officer. When the radio calls, we go!')});
+window.FX={S,save,say,cue,hush:vstop,SFX,tone,siren,water,ac,L,tx,esc,ff,ART,IC,modal,toast,confetti,addStars,sticker,gate,show,pick,shuffle,CARSIDE,get scr(){return scr},isModal:()=>!!MO};
+show('home');
+})();
+</script>
+<script src="vox/index.js?v=12182121"></script>
+<script src="games.js?v=20261219a"></script>
+</body>
+</html>
